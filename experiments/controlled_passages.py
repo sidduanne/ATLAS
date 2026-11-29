@@ -7,7 +7,7 @@ import numpy as np
 from sqlalchemy import select
 
 from app.models import Passage, SourceAsset
-from app.services.embeddings import embed_texts
+from app.services.encoders import embed_texts
 
 
 def controlled_passages(db, manifest, group_count=36):

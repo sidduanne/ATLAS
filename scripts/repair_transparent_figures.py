@@ -5,10 +5,9 @@ from uuid import uuid4
 from PIL import Image
 from sqlalchemy import select
 
-from app.config import data_path
-from app.database import SessionLocal
+from app.core import SessionLocal, data_path
 from app.models import Figure, SourceAsset
-from app.services.clip import embed_images
+from app.services.encoders import embed_images
 from app.services.images import figure_preview
 
 

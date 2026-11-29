@@ -3,10 +3,9 @@ import argparse
 
 from sqlalchemy import select
 
-from app.config import data_path
-from app.database import SessionLocal
+from app.core import SessionLocal, data_path
 from app.models import Document, Figure, SourceAsset
-from app.services.assets import extract_figures, store_figures
+from app.services.ingestion import extract_figures, owned_files, store_figures
 
 
 def main():
@@ -29,21 +28,15 @@ def main():
             present = set(db.execute(select(Figure.page_number, Figure.caption)
                           .where(Figure.document_id == document_id)))
             crops = []
-            for page, image, caption in extract_figures(pdf, document_id, captioned_only=True):
+            for page, image, caption in extract_figures(pdf, captioned_only=True):
                 key = (page, caption.replace("\x00", ""))
                 if key not in present:
                     crops.append((page, image, caption))
                     present.add(key)
             if crops and args.apply:
-                created = []
-                try:
+                with owned_files(db) as created:
                     store_figures(crops, document_id, db, created)
                     db.commit()
-                except Exception:
-                    db.rollback()
-                    for path in created:
-                        path.unlink(missing_ok=True)
-                    raise
             else:
                 db.rollback()
             if crops:

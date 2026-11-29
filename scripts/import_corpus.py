@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from app.database import SessionLocal
+from app.core import SessionLocal
 from app.models import SourceAsset
 from app.services.ingestion import ingest_pdf
 
@@ -14,6 +14,7 @@ from app.services.ingestion import ingest_pdf
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
+    parser.add_argument('--pdf-dir', type=Path, help='Read PDFs by filename from this mounted directory')
     parser.add_argument('--apply', action='store_true', help='Without this flag, validate and preview only')
     parser.add_argument('--skip-missing', action='store_true', help='Process the available PDFs from a partial download')
     parser.add_argument('--limit', type=int, help='Stop after this many new imports')
@@ -23,7 +24,8 @@ def main():
     entries = json.loads(args.manifest.read_text())['documents']
     prepared = []
     for entry in entries:
-        path = (args.manifest.resolve().parent / entry['path']).resolve()
+        entry_path = Path(entry['path'])
+        path = (args.pdf_dir / entry_path.name if args.pdf_dir else args.manifest.resolve().parent / entry_path).resolve()
         if args.skip_missing and not path.is_file():
             continue
         if not path.is_file() or path.suffix.lower() != '.pdf':
