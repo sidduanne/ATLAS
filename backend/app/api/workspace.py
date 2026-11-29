@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import tempfile
 from collections import Counter, deque
 from pathlib import Path
@@ -22,6 +23,7 @@ from app.services.image_text import index_image_text, ocr_payload
 from app.services.clip import embed_image_query
 from app.services.embeddings import embed_texts
 from app.services.ingestion import split_text
+from app.services.images import figure_preview
 from app.services.learning import MODELS, fit_classifier, rank_candidates, training_data
 
 router = APIRouter(prefix="/api/v1", tags=["Workspace"])
@@ -46,15 +48,34 @@ def serialize_item(item, item_type, document):
 
 
 @router.get("/search/images")
-def image_search(q: str = Query(min_length=2, max_length=500), limit: int = Query(5, ge=1, le=50), db: Session = Depends(get_db)):
+def image_search(q: str = Query(min_length=2, max_length=500), limit: int = Query(5, ge=1, le=50),
+                 db: Session = Depends(get_db), method: Literal["clip", "hybrid"] = "clip"):
     if not q.strip():
         raise HTTPException(422, "Search query cannot be empty")
     distance = Figure.embedding.cosine_distance(embed_image_query(q))
-    rows = db.execute(select(Figure, Document, distance.label("distance")).join(
+    embedded = select(Figure, Document, distance.label("distance")).join(
         Document, Figure.document_id == Document.id).where(Figure.embedding.is_not(None))
-        .order_by(distance).limit(limit)).all()
-    return {"query": q, "method": "clip", "results": [
-        {**serialize_item(item, "figure", doc), "figure_id": item.id, "similarity": 1-float(d)} for item, doc, d in rows]}
+    depth = max(30, limit) if method == "hybrid" else limit
+    rows = db.execute(embedded.order_by(distance).limit(depth)).all()
+    if method == "hybrid":
+        # OR allows a caption to match a useful part of a natural-language query.
+        words = re.findall(r"[^\W_]+", q.lower())
+        if words:
+            caption = func.to_tsvector("english", Figure.caption)
+            terms = func.to_tsquery("english", " | ".join(dict.fromkeys(words)))
+            lexical = db.execute(embedded.where(caption.op("@@")(terms))
+                                 .order_by(func.ts_rank(caption, terms).desc(), distance, Figure.id)
+                                 .limit(depth)).all()
+            rows_by_id = {row[0].id: row for row in [*rows, *lexical]}
+            scores = Counter()
+            for ranking, weight in ((rows, 1.0), (lexical, 0.9)):
+                for rank, (item, _, _) in enumerate(ranking, 1):
+                    scores[item.id] += weight / (20 + rank)
+            rows = [rows_by_id[item_id] for item_id in sorted(
+                scores, key=lambda item_id: (-scores[item_id], rows_by_id[item_id][2], item_id))]
+    return {"query": q, "method": "clip_hybrid" if method == "hybrid" else "clip", "results": [
+        {**serialize_item(item, "figure", doc), "figure_id": item.id, "similarity": 1-float(d)}
+        for item, doc, d in rows[:limit]]}
 
 
 @router.get("/documents/{document_id}/figures")
@@ -183,8 +204,7 @@ def upload_image(file: UploadFile = File(...), db: Session = Depends(get_db)):
         image.load()
         image = ImageOps.exif_transpose(image)
         original = image.copy()
-        image = image.convert("RGB")
-        image.thumbnail((1600, 1600))
+        image = figure_preview(image)
         filename = Path(file.filename or "image.png").name[:255]
         doc = Document(filename=filename, title=Path(filename).stem, status="processed")
         db.add(doc)
@@ -285,20 +305,26 @@ def analytics(db: Session = Depends(get_db)):
 @router.get("/experiments")
 def experiment_results():
     reports = {}
-    for name in ("retrieval_summary", "active_learning", "index_benchmark"):
+    for name in ("retrieval_summary", "active_learning", "active_learning_controlled", "index_benchmark"):
         path = RESULTS_DIR / f"{name}.json"
         if path.exists():
             try:
                 reports[name] = json.loads(path.read_text())
             except (OSError, ValueError):
                 reports[name] = {"error": "Report could not be read; rerun the experiment"}
+    try:
+        reports["retrieval_pilot"] = json.loads((RESULTS_DIR / "pilot" / "retrieval_summary.json").read_text())
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError):
+        reports["retrieval_pilot"] = {"error": "Pilot report could not be read; rerun the experiment"}
     return {"reports": reports, "note": "Missing reports mean experiments have not been run. Provisional judgments require human verification."}
 
 
 class ChatBody(BaseModel):
     message: str = Field(min_length=2, max_length=500)
     history: list[str] = Field(default_factory=list, max_length=10)
-    method: Literal["semantic", "keyword", "hybrid", "images"] = "hybrid"
+    method: Literal["semantic", "keyword", "hybrid", "images", "image_clip"] = "hybrid"
 
 
 @router.post("/chat")
@@ -306,8 +332,8 @@ def chat(body: ChatBody, db: Session = Depends(get_db)):
     if not body.message.strip() or any(len(turn) > 500 for turn in body.history):
         raise HTTPException(422, "Each turn must contain at most 500 characters and the message cannot be blank")
     query = " ".join([*body.history[-2:], body.message])[-500:]
-    if body.method == "images":
-        result = image_search(q=query, limit=5, db=db)
+    if body.method in {"images", "image_clip"}:
+        result = image_search(q=query, limit=5, db=db, method="hybrid" if body.method == "images" else "clip")
     elif body.method == "keyword":
         from app.api.keyword_search import keyword_search
         result = keyword_search(q=query, limit=5, db=db)

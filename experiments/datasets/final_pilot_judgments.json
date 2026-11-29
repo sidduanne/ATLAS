@@ -1,0 +1,505 @@
+{
+  "judgments_verified": false,
+  "judgment_source": "assistant review pending independent human verification",
+  "notes": "Binary audit of inspected passage text and figure previews over the union of top-five pools before and after diagram backfill. Crops had to visibly convey the requested subject. IDs refer to the measured ATLAS database. Empty positive sets give zero pooled recall.",
+  "queries": [
+    {
+      "id": "T01",
+      "query": "How does DCT coefficient retention affect signal reconstruction error compared with DFT and DST?",
+      "modality": "text",
+      "judged_item_ids": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "relevant_passage_ids": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "T02",
+      "query": "How does the system prioritize uncertain examples for human review using active learning?",
+      "modality": "text",
+      "judged_item_ids": [
+        1834,
+        1931,
+        2257,
+        2258,
+        2348,
+        3288,
+        3592,
+        3622,
+        3635,
+        4006
+      ],
+      "relevant_passage_ids": [
+        3288,
+        3635,
+        4006
+      ]
+    },
+    {
+      "id": "T03",
+      "query": "How do DFT DCT and DST represent the frequency components of continuous and discrete signals?",
+      "modality": "text",
+      "judged_item_ids": [
+        5,
+        6,
+        8,
+        11,
+        3466,
+        3707,
+        5311,
+        5680,
+        5973,
+        11548
+      ],
+      "relevant_passage_ids": [
+        5,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "T04",
+      "query": "How does ListT5 use a fusion-in-decoder model for listwise reranking?",
+      "modality": "text",
+      "judged_item_ids": [
+        1330,
+        1331,
+        4384,
+        4385,
+        6578,
+        6579,
+        6582,
+        6585,
+        6588,
+        6595,
+        6609
+      ],
+      "relevant_passage_ids": [
+        6578,
+        6582,
+        6588,
+        6609
+      ]
+    },
+    {
+      "id": "T05",
+      "query": "How does the landmark embedding model use position-aware training to represent different spans of a long document?",
+      "modality": "text",
+      "judged_item_ids": [
+        5166,
+        5171,
+        6107,
+        6913,
+        6921,
+        6931,
+        6932,
+        6945,
+        6948,
+        6949,
+        10345,
+        13549
+      ],
+      "relevant_passage_ids": [
+        6913,
+        6931,
+        6932,
+        6948
+      ]
+    },
+    {
+      "id": "T06",
+      "query": "How can a table retriever use join relationships to find useful tables for question answering?",
+      "modality": "text",
+      "judged_item_ids": [
+        6777,
+        6778,
+        6779,
+        6786,
+        6815,
+        6816,
+        6817,
+        9159,
+        9846,
+        9850,
+        11747,
+        13976,
+        13982
+      ],
+      "relevant_passage_ids": [
+        6777,
+        6778,
+        6786,
+        6816,
+        6817
+      ]
+    },
+    {
+      "id": "T07",
+      "query": "How does CLIP learn a shared space for text and image representations?",
+      "modality": "text",
+      "judged_item_ids": [
+        1281,
+        1335,
+        4389,
+        5049,
+        5905,
+        5921,
+        5931,
+        7375,
+        11004,
+        11847
+      ],
+      "relevant_passage_ids": [
+        11004,
+        11847
+      ]
+    },
+    {
+      "id": "T08",
+      "query": "What is the role of a momentum encoder and a queue of negative samples in MoCo?",
+      "modality": "text",
+      "judged_item_ids": [
+        1387,
+        1396,
+        1397,
+        1399,
+        1410,
+        4624,
+        4633,
+        4636,
+        13021
+      ],
+      "relevant_passage_ids": [
+        1387,
+        1396,
+        1397,
+        1399,
+        4624,
+        4633,
+        4636
+      ]
+    },
+    {
+      "id": "T09",
+      "query": "How does SimCLR form positive pairs using two augmentations of the same image?",
+      "modality": "text",
+      "judged_item_ids": [
+        912,
+        933,
+        1081,
+        4098,
+        4118,
+        4522,
+        4806,
+        13853
+      ],
+      "relevant_passage_ids": [
+        1081,
+        4118,
+        4806
+      ]
+    },
+    {
+      "id": "T10",
+      "query": "How does a prototypical network classify examples using class centroids?",
+      "modality": "text",
+      "judged_item_ids": [
+        1027,
+        1030,
+        1045,
+        2587,
+        5718,
+        5733,
+        5752,
+        5909,
+        5949,
+        5950,
+        5951,
+        5952,
+        5986
+      ],
+      "relevant_passage_ids": [
+        1030,
+        1045,
+        5718,
+        5733
+      ]
+    },
+    {
+      "id": "I01",
+      "query": "A diagram of contrastive learning using two image encoders",
+      "modality": "image",
+      "judged_item_ids": [
+        960,
+        1025,
+        1071,
+        1091,
+        1095,
+        1117,
+        1155,
+        4962
+      ],
+      "relevant_figure_ids": [
+        1025
+      ],
+      "archived_clip_before_caption_backfill": [
+        1095,
+        1155,
+        1091,
+        1117,
+        1071
+      ]
+    },
+    {
+      "id": "I02",
+      "query": "A plot showing accuracy against the number of labeled examples",
+      "modality": "image",
+      "judged_item_ids": [
+        425,
+        780,
+        867,
+        868,
+        1775,
+        1901,
+        4843,
+        4868,
+        5141
+      ],
+      "relevant_figure_ids": [
+        1901
+      ],
+      "archived_clip_before_caption_backfill": [
+        868,
+        867,
+        425,
+        780,
+        1901
+      ]
+    },
+    {
+      "id": "I03",
+      "query": "A neural network architecture diagram",
+      "modality": "image",
+      "judged_item_ids": [
+        51,
+        393,
+        579,
+        584,
+        889,
+        1701,
+        4716,
+        4900
+      ],
+      "relevant_figure_ids": [
+        51,
+        579,
+        584,
+        1701,
+        4716,
+        4900
+      ],
+      "archived_clip_before_caption_backfill": [
+        4716,
+        1701,
+        579,
+        393,
+        584
+      ]
+    },
+    {
+      "id": "I04",
+      "query": "A diagram showing CLIP contrastive pretraining with a text encoder, an image encoder, and a similarity matrix",
+      "modality": "image",
+      "judged_item_ids": [
+        960,
+        1071,
+        1076,
+        1095,
+        1117,
+        3134,
+        3283,
+        4177,
+        4962,
+        5429,
+        5707
+      ],
+      "relevant_figure_ids": [],
+      "archived_clip_before_caption_backfill": [
+        1071,
+        3134,
+        1117,
+        1095,
+        1076
+      ]
+    },
+    {
+      "id": "I05",
+      "query": "A diagram showing query and key encoders with a momentum update and a queue of keys",
+      "modality": "image",
+      "judged_item_ids": [
+        588,
+        1400,
+        1401,
+        2183,
+        2861,
+        2862,
+        4405,
+        5090,
+        5091
+      ],
+      "relevant_figure_ids": [],
+      "archived_clip_before_caption_backfill": [
+        2183,
+        588,
+        2861,
+        4405,
+        2862
+      ]
+    },
+    {
+      "id": "I06",
+      "query": "A diagram of SimCLR showing two augmented views, projection heads, and a contrastive loss",
+      "modality": "image",
+      "judged_item_ids": [
+        367,
+        775,
+        779,
+        787,
+        798,
+        946,
+        1025,
+        4841,
+        4957,
+        5408
+      ],
+      "relevant_figure_ids": [
+        4957
+      ],
+      "archived_clip_before_caption_backfill": [
+        787,
+        798,
+        775,
+        779,
+        367
+      ]
+    },
+    {
+      "id": "I07",
+      "query": "A diagram of a table retrieval pipeline with joinable tables and a question",
+      "modality": "image",
+      "judged_item_ids": [
+        358,
+        359,
+        720,
+        721,
+        2710,
+        5080,
+        5091,
+        5186
+      ],
+      "relevant_figure_ids": [
+        5080
+      ],
+      "archived_clip_before_caption_backfill": [
+        2710,
+        358,
+        720,
+        721,
+        359
+      ]
+    },
+    {
+      "id": "I08",
+      "query": "A pipeline diagram of a ranker that takes several candidate text passages together and outputs a reranked list",
+      "modality": "image",
+      "judged_item_ids": [
+        2028,
+        2089,
+        2185,
+        3505,
+        3514,
+        4013,
+        4962,
+        5071
+      ],
+      "relevant_figure_ids": [
+        2089,
+        5071
+      ],
+      "archived_clip_before_caption_backfill": [
+        2028,
+        3514,
+        2089,
+        2185,
+        4013
+      ]
+    },
+    {
+      "id": "I09",
+      "query": "A t-SNE plot showing clusters of learned embeddings",
+      "modality": "image",
+      "judged_item_ids": [
+        1036,
+        1680,
+        1843,
+        2128,
+        2141,
+        4595,
+        5052,
+        5059,
+        5687
+      ],
+      "relevant_figure_ids": [
+        1036,
+        2128,
+        2141,
+        4595,
+        5052,
+        5059,
+        5687
+      ],
+      "archived_clip_before_caption_backfill": [
+        2141,
+        4595,
+        2128,
+        1843,
+        1036
+      ]
+    },
+    {
+      "id": "I10",
+      "query": "A diagram illustrating a question answered with retrieved evidence from multiple passages",
+      "modality": "image",
+      "judged_item_ids": [
+        805,
+        2184,
+        2707,
+        2710,
+        3551,
+        4487,
+        5091,
+        5183
+      ],
+      "relevant_figure_ids": [
+        2707,
+        5183
+      ],
+      "archived_clip_before_caption_backfill": [
+        2707,
+        2710,
+        2184,
+        3551,
+        805
+      ]
+    }
+  ]
+}

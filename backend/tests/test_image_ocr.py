@@ -43,6 +43,33 @@ def test_upload_indexes_ocr_preserves_resolution_and_is_idempotent(client, db, m
     assert db.scalar(select(func.count()).select_from(Passage)) == 1
 
 
+@pytest.mark.parametrize("mode", ["RGBA", "P"])
+def test_transparent_upload_uses_white_preview_and_clip_input(client, monkeypatch, mode):
+    image = Image.new("RGBA", (60, 60), (0, 0, 0, 0))
+    ImageDraw.Draw(image).rectangle((20, 20, 40, 40), fill=(0, 0, 0, 255))
+    if mode == "P":
+        image = image.quantize(colors=2)
+    payload = io.BytesIO()
+    image.save(payload, format="PNG")
+    received = []
+
+    def embed(images):
+        received.extend(images)
+        return [[1, *([0] * 511)] for _ in images]
+
+    monkeypatch.setattr("app.services.assets.embed_images", embed)
+    monkeypatch.setattr("app.services.image_text.extract_image_text", lambda _: OCRResult("", "no_text"))
+    response = client.post("/api/v1/documents/upload-image", files={"file": ("transparent.png", payload.getvalue())})
+    assert response.status_code == 200
+    result = response.json()
+    source = client.get(f"/api/v1/documents/{result['document_id']}/source").content
+    preview = client.get(f"/api/v1/figures/{result['ocr']['figure_id']}/image").content
+    assert Image.open(io.BytesIO(source)).convert("RGBA").getpixel((0, 0))[3] == 0
+    for pixels in (received[0], Image.open(io.BytesIO(preview))):
+        assert pixels.getpixel((0, 0)) == (255, 255, 255)
+        assert pixels.getpixel((30, 30)) == (0, 0, 0)
+
+
 def test_missing_ocr_retains_visual_search_and_can_retry(client, db, monkeypatch):
     monkeypatch.setattr('app.services.image_text.extract_image_text', lambda image: OCRResult('', 'unavailable', 'Install Tesseract'))
     result = client.post('/api/v1/documents/upload-image', files={'file':('scan.png',image_bytes())}).json()

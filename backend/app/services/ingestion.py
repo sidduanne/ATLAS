@@ -117,6 +117,10 @@ def ingest_pdf(
     pdf_path: str | Path,
     filename: str,
     db: Session,
+    *,
+    title: str | None = None,
+    source_url: str | None = None,
+    license: str | None = None,
 ) -> dict:
     """Extract, chunk, embed, and store a PDF in a single transaction."""
     pages = extract_pdf_pages(pdf_path)
@@ -141,7 +145,7 @@ def ingest_pdf(
 
     document = Document(
         filename=filename,
-        title=Path(filename).stem,
+        title=title or Path(filename).stem,
         status="processing",
     )
 
@@ -149,11 +153,12 @@ def ingest_pdf(
     try:
         db.add(document)
         db.flush()
+        document_id = document.id
 
-        source = save_source(pdf_path, document.id, "application/pdf")
+        source = save_source(pdf_path, document_id, "application/pdf", source_url, license)
         created_paths.append(data_path(source.storage_path))
         db.add(source)
-        figures_created = store_figures(figure_items, document.id, db, created_paths)
+        figures_created = store_figures(figure_items, document_id, db, created_paths)
 
         # Embed in batches to limit memory usage.
         for start in range(0, len(passage_items), 32):
@@ -163,7 +168,7 @@ def ingest_pdf(
             for item, vector in zip(batch, vectors, strict=True):
                 db.add(
                     Passage(
-                        document_id=document.id,
+                        document_id=document_id,
                         content=item["content"],
                         page_number=item["page_number"],
                         embedding=vector,
@@ -172,7 +177,6 @@ def ingest_pdf(
 
         document.status = "processed"
         db.commit()
-        db.refresh(document)
 
     except Exception:
         db.rollback()
@@ -181,11 +185,11 @@ def ingest_pdf(
         raise
 
     return {
-        "document_id": document.id,
+        "document_id": document_id,
         "filename": document.filename,
         "pages_with_text": len(pages),
         "passages_created": len(passage_items),
         "figures_created": figures_created,
         "embeddings_created": len(passage_items),
-        "status": document.status,
+        "status": "processed",
     }

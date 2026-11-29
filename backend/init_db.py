@@ -18,6 +18,7 @@ def main():
             for statement in (
                 "CREATE INDEX IF NOT EXISTS passages_embedding_hnsw ON passages USING hnsw (embedding vector_cosine_ops)",
                 "CREATE INDEX IF NOT EXISTS figures_embedding_hnsw ON figures USING hnsw (embedding vector_cosine_ops)",
+                "CREATE INDEX IF NOT EXISTS figures_caption_gin ON figures USING gin (to_tsvector('english', caption))",
                 "CREATE INDEX IF NOT EXISTS passages_keyword_gin ON passages USING gin (to_tsvector('english', content))",
             ):
                 connection.execute(text(statement))

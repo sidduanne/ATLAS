@@ -58,10 +58,24 @@ def main():
     parser.add_argument("--item-type", choices=["passage", "figure"], default="passage")
     parser.add_argument("--budgets", type=int, nargs="+", default=[5, 10, 20, 40])
     parser.add_argument("--seeds", type=int, default=5)
-    parser.add_argument("--output", type=Path, default=Path(__file__).parent / "results/active_learning.json")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--controlled-manifest", type=Path, help="Run a separately labeled controlled passage pilot")
     args = parser.parse_args()
+    if args.output is None:
+        filename = "active_learning_controlled.json" if args.controlled_manifest else "active_learning.json"
+        args.output = Path(__file__).parent / "results" / filename
+    if args.controlled_manifest and args.item_type != "passage":
+        parser.error("Controlled labels currently support passages only")
+    provenance = None
     with SessionLocal() as db:
-        x, y, ids, groups = learning_dataset(db, args.item_type)
+        if args.controlled_manifest:
+            from controlled_passages import controlled_passages
+            try:
+                x, y, ids, groups, provenance = controlled_passages(db, args.controlled_manifest)
+            except ValueError as exc:
+                parser.error(str(exc))
+        else:
+            x, y, ids, groups = learning_dataset(db, args.item_type)
         if len(y) < 12 or len(set(y)) < 2:
             parser.error("Review at least 12 items across 2+ classes and multiple source documents first")
     try:
@@ -79,7 +93,14 @@ def main():
               "heldout_groups": sorted(set(groups[test].tolist())), "pool_groups": sorted(set(groups[train].tolist())),
               "label_counts": dict(Counter(y)), "curves": curves, "per_seed": records,
               "embedding_fingerprint": hashlib.sha256(x.tobytes()).hexdigest(),
+              "label_source": "controlled construction" if provenance else "human review",
               "caveat": "Retrospective replay on manually labeled items; online acquisition may bias this pool. No benefit is assumed."}
+    if provenance:
+        report["items"] = provenance
+        report["caveat"] = (
+            "Controlled pilot with exact copies, word deletion, and reference passages. "
+            "Labels come from construction rules. F1 does not estimate performance on human-labeled anomalies."
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2))
     print(json.dumps({"output": str(args.output), "heldout": len(test), "curves": curves}, indent=2))

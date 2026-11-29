@@ -42,7 +42,7 @@ Compose retains the existing `postgres_data` database volume, binds services to 
 
 ## Use the application
 
-- **Search:** choose keyword, semantic, hybrid (reciprocal-rank fusion), or CLIP figures. Results include filenames and page numbers. Conversation mode appends the last two user queries for refinement. This is a retrieval interface; it does not require a paid generative-model API or synthesize uncited answers.
+- **Search:** choose keyword, semantic, hybrid text, CLIP figures, or CLIP + captions. The latter combines CLIP similarity with caption keyword ranking. Results include filenames and page numbers. Conversation mode appends the last two user queries for refinement.
 - **Library:** upload PDFs, PNG/JPEG/WebP images, or paste text. Uploads retain source files. PDFs are chunked and embedded; raster figures and vector drawing clusters are extracted and CLIP-embedded. Record the original URL and actual reuse license in the upload form.
 - **Legacy documents:** existing passages are preserved. Use **Attach PDF** on a library record with the original filename to retain its PDF and index its figures. A source can be attached once; existing passage IDs and evaluation judgments remain valid. Verify that the matching filename is in fact the correct version of the document.
 - **Review:** choose passages or figures and entropy, margin, or random acquisition. Submit one of `relevant`, `duplicate`, `malformed`, `out_of_domain`, or `irrelevant`, plus an optional note. Correct earlier labels using Recent labels. Current labels are unique per item; every submission appends an audit event.
@@ -81,7 +81,7 @@ PYTHONPATH=backend .venv/bin/python experiments/evaluate_retrieval.py
 # Optional: --dataset path/to/heldout.json --base-url http://127.0.0.1:8001
 ```
 
-Reports Precision@5, Recall@5, MRR truncated to the returned five results, and NDCG@5. Text queries run keyword, Sentence-BERT, and hybrid retrieval; image queries run CLIP. An empty image query set does not evaluate CLIP quality. Reports include failures and a provisional-judgment flag.
+Reports Precision@5, pooled Recall@5, MRR@5, and NDCG@5. Text queries compare keyword, Sentence-BERT, and hybrid retrieval. Image queries compare CLIP and CLIP + captions. Each verified export includes all judged IDs. Re-pool a query when a method returns a new, unjudged result. The evaluator excludes that query from every method until the pool is complete.
 
 ### Active learning
 
@@ -151,3 +151,29 @@ Use **Library → Image text** to view/select/copy extracted text. For PDF figur
 The default language is English (`OCR_LANGUAGE=eng`). Install Tesseract plus the desired language data; set `TESSERACT_CMD` if the executable is outside PATH. Docker already installs English Tesseract. No extra Python dependency is needed. Requests have a 60-second OCR limit; uploaded images are limited to 20 MB and 20 megapixels. OCR failures, missing executables/language data, and no readable text are reported explicitly while keeping the image indexed for visual search. An embedding/storage failure rolls back both image and text ingestion rather than leaving partially indexed data.
 
 OCR is heuristic and can misread small, handwritten, rotated, or low-contrast text. Human class labels are not needed to extract text. The latest verification passed 22 tests, including actual Tesseract extraction from a generated image, retrieval of the extracted text, full-resolution retention, retry/idempotency, and transaction rollback.
+
+## Final-slide deliverables
+
+See [the final project report](docs/FINAL_REPORT.md) for the measurements, limitations, and human-verification status.
+
+The [final corpus manifest](experiments/datasets/final_corpus.json) pins 111 ACL Anthology PDFs by source URL and SHA-256. Its relative paths resolve to `data/pdfs/`. To rebuild on a fresh checkout, obtain the PDFs from the article's PDF link or append `.pdf` to its source URL after removing the trailing slash. Run the importer below to check hashes and index the sources, passages, and figures.
+
+```bash
+export PYTHONPATH=backend
+.venv/bin/python scripts/import_corpus.py experiments/datasets/final_corpus.json --apply
+.venv/bin/python backend/init_db.py --indexes
+```
+
+Legacy PDF crops can be augmented in place with `scripts/backfill_captioned_figures.py --apply`. Legacy transparent uploads can be repaired with `scripts/repair_transparent_figures.py --apply`. Both scripts preview by default and preserve item IDs used by earlier judgments.
+
+The controlled label-efficiency pilot uses 144 construction-rule labels from 36 licensed papers. It writes `active_learning_controlled.json` and is displayed separately from the human-label experiment.
+
+```bash
+.venv/bin/python experiments/evaluate_active_learning.py \
+  --controlled-manifest experiments/datasets/final_corpus.json --budgets 8 16 32 64 96 --seeds 10
+.venv/bin/python experiments/benchmark_index.py \
+  --manifest experiments/datasets/final_corpus.json \
+  --dataset experiments/datasets/final_pilot_judgments.json --sizes 500 2000 5000 7500 --repeats 15
+```
+
+The provisional retrieval snapshot uses passage and figure IDs from the measured database. On a rebuilt corpus, create and pool the same query prompts to obtain IDs for that database. Follow the [labeling guide](docs/LABELING_GUIDE.md) to make and independently verify the research judgments.

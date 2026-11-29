@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 
 from app.config import data_path
 from app.models import Document, Figure, Passage, ReviewEvent, ReviewLabel, SourceAsset
+from app.services.assets import extract_figures
 from app.services.ingestion import split_text
 from app.services.learning import uncertainty
 from conftest import vector
@@ -43,6 +44,23 @@ def test_pdf_ingestion_persists_source_passages_and_figures(client, db):
         assert result.status_code == 200, result.text
         assert result.json()['results'][0]['document_id'] == did
         assert 'server-timing' in result.headers
+
+
+def test_captioned_crop_preserves_multiple_figure_panels(tmp_path):
+    path = tmp_path / "panels.pdf"
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        for x, color in ((60, "red"), (155, "blue")):
+            data = io.BytesIO()
+            Image.new("RGB", (72, 56), color).save(data, format="PNG")
+            page.insert_image(pymupdf.Rect(x, 70, x + 72, 126), stream=data.getvalue())
+        page.insert_text((60, 147), "Figure 1. Two model encoders for paired training.")
+        pdf.save(path)
+    [(page, image, caption)] = extract_figures(path, 0)
+    assert page == 1
+    assert caption == "Figure 1. Two model encoders for paired training."
+    colors = {color for _, color in image.getcolors(maxcolors=256)}
+    assert (255, 0, 0) in colors and (0, 0, 255) in colors
 
 
 def test_transaction_failure_removes_database_and_files(client, db, monkeypatch):

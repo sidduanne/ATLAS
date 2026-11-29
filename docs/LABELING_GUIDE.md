@@ -24,17 +24,17 @@ Do not assign incorrect labels just to balance classes. If nearly all real items
 
 ## 2. Judge retrieval relevance in Experiments
 
-Expand **Human relevance judgments**. Six draft queries have been prepared: three text and three image queries. Each has an unjudged pool of retrieved candidates.
+Expand **Human relevance judgments** and select a draft query.
 
 1. Select a draft query.
 2. Read each candidate and inspect its source or figure.
 3. Click **Relevant** or **Not relevant** relative to that specific question.
-4. After judging every candidate and identifying at least one relevant result, click **Verify completed judgments**.
+4. After judging every candidate, click **Verify completed judgments**. If the candidate pool has no relevant result, the evaluation gives the query zero recall.
 5. Add more independent evaluation queries for a useful held-out study.
 
 These binary query judgments are separate from the five anomaly labels in Review. No suggested relevance or anomaly label has been treated as human ground truth.
 
-Pooling takes the top 5 results from each applicable retrieval method and removes duplicate IDs. Recall is measured relative to the judged pool, which may miss relevant items outside it. Expand the query set and judge thoroughly before making conclusions.
+Pooling takes the top 5 results from each applicable method, including both figure rankings, and removes duplicate IDs. Recall is measured relative to the judged pool, which may miss relevant items outside it. Re-pool and judge new results when an evaluation detects new candidates.
 
 ## 3. Run the experiments
 

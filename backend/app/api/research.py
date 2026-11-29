@@ -64,12 +64,13 @@ def list_queries(db: Session = Depends(get_db)):
 
 @router.post("/queries/{query_id}/pool")
 def pool_candidates(query_id: int, db: Session = Depends(get_db)):
-    query = db.get(EvaluationQuery, query_id)
+    query = db.get(EvaluationQuery, query_id, with_for_update=True)
     if query is None:
         raise HTTPException(404, "Query not found")
     if query.modality == "image":
         from app.api.workspace import image_search
-        pools = [image_search(q=query.query, limit=5, db=db)["results"]]
+        pools = [image_search(q=query.query, limit=5, db=db, method=method)["results"]
+                 for method in ("clip", "hybrid")]
         key = "figure_id"
     else:
         from app.main import semantic_search
@@ -95,7 +96,7 @@ class Judgment(BaseModel):
 
 @router.post("/queries/{query_id}/judgments")
 def judge(query_id: int, body: Judgment, db: Session = Depends(get_db)):
-    query = db.get(EvaluationQuery, query_id)
+    query = db.get(EvaluationQuery, query_id, with_for_update=True)
     candidate = db.scalar(select(EvaluationCandidate).where(EvaluationCandidate.query_id == query_id, EvaluationCandidate.item_id == body.item_id))
     if query is None or candidate is None:
         raise HTTPException(404, "Query candidate not found")
@@ -107,13 +108,13 @@ def judge(query_id: int, body: Judgment, db: Session = Depends(get_db)):
 
 @router.post("/queries/{query_id}/verify")
 def verify(query_id: int, db: Session = Depends(get_db)):
-    query = db.get(EvaluationQuery, query_id)
+    query = db.get(EvaluationQuery, query_id, with_for_update=True)
     if query is None:
         raise HTTPException(404, "Query not found")
     payload = query_payload(db, query)
     candidates = payload["candidates"]
-    if not candidates or any(c["relevant"] is None for c in candidates) or not any(c["relevant"] is True for c in candidates):
-        raise HTTPException(422, "Judge every pooled candidate and identify at least one relevant result before verifying")
+    if not candidates or any(c["relevant"] is None for c in candidates):
+        raise HTTPException(422, "Judge every pooled candidate before verifying")
     query.verified = True
     db.commit()
     return query_payload(db, query)
@@ -126,8 +127,9 @@ def export_queries(db: Session = Depends(get_db)):
         payload = query_payload(db, query)
         key = "relevant_figure_ids" if query.modality == "image" else "relevant_passage_ids"
         output.append({"id": f"Q{query.id}", "query": query.query, "modality": query.modality,
+                       "judged_item_ids": [c["item_id"] for c in payload["candidates"] if c["relevant"] is not None],
                        key: [c["item_id"] for c in payload["candidates"] if c["relevant"] is True]})
-    return {"judgments_verified": True, "queries": output,
+    return {"judgments_verified": True, "judgment_source": "human review", "queries": output,
             "notes": "Human-verified pooled judgments. Recall is relative to the judged pool; relevant items outside the pool may be missing."}
 
 

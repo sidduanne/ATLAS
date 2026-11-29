@@ -4,6 +4,7 @@ No changes to application indexes or corpus. Query encoding is excluded from tim
 """
 import argparse
 import json
+import platform
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -12,7 +13,7 @@ import numpy as np
 from sqlalchemy import select, text
 
 from app.database import SessionLocal, engine
-from app.models import Passage
+from app.models import Passage, SourceAsset
 from app.services.embeddings import embed_query
 
 
@@ -23,6 +24,7 @@ def main():
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--ef-search", type=int, default=100)
     parser.add_argument("--dataset", type=Path, default=Path(__file__).parent / "datasets/retrieval_queries.json")
+    parser.add_argument("--manifest", type=Path, help="Restrict passages to these recorded source URLs")
     parser.add_argument("--output", type=Path, default=Path(__file__).parent / "results/index_benchmark.json")
     args = parser.parse_args()
     if args.k < 1 or args.repeats < 1 or not 1 <= args.ef_search <= 1000 or not args.sizes or min(args.sizes) < args.k:
@@ -32,8 +34,15 @@ def main():
     if not queries:
         parser.error("Need at least one text query")
     vectors = [embed_query(q) for q in queries]
+    passages = select(Passage.id, Passage.embedding).where(Passage.embedding.is_not(None))
+    if args.manifest:
+        urls = [entry["source_url"] for entry in json.loads(args.manifest.read_text())["documents"]]
+        passages = passages.join(SourceAsset, Passage.document_id == SourceAsset.document_id).where(
+            SourceAsset.source_url.in_(urls))
     with SessionLocal() as db:
-        rows = db.execute(select(Passage.id, Passage.embedding).where(Passage.embedding.is_not(None)).order_by(Passage.id)).all()
+        rows = db.execute(passages.order_by(Passage.id)).all()
+        postgres = db.scalar(text("SHOW server_version"))
+        pgvector = db.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
     if len(rows) < args.k:
         parser.error("Not enough embedded passages")
     sizes = sorted({min(size, len(rows)) for size in args.sizes})
@@ -76,6 +85,8 @@ def main():
     report = {"generated_at": datetime.now(timezone.utc).isoformat(), "k": args.k, "query_count": len(queries),
               "available_passages": len(rows), "repeats": args.repeats, "ef_search": args.ef_search,
               "measurements": measurements, "timing_scope": "warm database query and result transfer; excludes embedding inference and index build",
+              "environment": {"client_platform": platform.platform(), "postgres": postgres, "pgvector": pgvector},
+              "manifest": str(args.manifest) if args.manifest else None,
               "corpus_selection": "ascending passage IDs, capped at available real corpus; no synthetic size inflation"}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2))

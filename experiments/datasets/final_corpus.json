@@ -1,0 +1,782 @@
+{
+  "license_policy": "https://aclanthology.org/faq/copyright/",
+  "documents": [
+    {
+      "path": "../../data/pdfs/2024.acl-long.101.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.101/",
+      "license": "CC BY 4.0",
+      "title": "AoE: Angle-optimized Embeddings for Semantic Textual Similarity",
+      "sha256": "9b3f49c0db4cda7e3ef13e23d9a2221f66b5f332701e01aa72e099a3e14a3979"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.121.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.121/",
+      "license": "CC BY 4.0",
+      "title": "Enhancing Contrastive Learning with Noise-Guided Attack: Towards Continual Relation Extraction in the Wild",
+      "sha256": "b21127bc5480495c592336b0bbe3e3ec7d9a1b48e86d52c75e2d05e8ce42b3c5"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.125.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.125/",
+      "license": "CC BY 4.0",
+      "title": "ListT5: Listwise Reranking with Fusion-in-Decoder Improves Zero-shot Retrieval",
+      "sha256": "1c6ef8eb4a223db760ff2243addd357fc6094d0b5d6c62635439fad7f9900396"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.136.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.136/",
+      "license": "CC BY 4.0",
+      "title": "TransliCo: A Contrastive Learning Framework to Address the Script Barrier in Multilingual Pretrained Language Models",
+      "sha256": "c8f76b2af7161a0d588fb0b1b4864b3d21ca47438926304ce961547c9167e277"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.148.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.148/",
+      "license": "CC BY 4.0",
+      "title": "Is Table Retrieval a Solved Problem? Exploring Join-Aware Multi-Table Retrieval",
+      "sha256": "c578b22bf471fc030fa15cecef49cecd259e044a0cbeea569bacb450ccb093f5"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.178.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.178/",
+      "license": "CC BY 4.0",
+      "title": "Unified Hallucination Detection for Multimodal Large Language Models",
+      "sha256": "a4b990b679173146254e1e3532edace0ba5bd5a5be4afb5f5af8ed5a502c22ae"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.180.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.180/",
+      "license": "CC BY 4.0",
+      "title": "Landmark Embedding: A Chunking-Free Embedding Method For Retrieval Augmented Long-Context Large Language Models",
+      "sha256": "420673b17cb7ca84f2f156fbfc3bd8fda2a8860b5b3ce6088be80575ddf41e5d"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.191.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.191/",
+      "license": "CC BY 4.0",
+      "title": "Llama2Vec: Unsupervised Adaptation of Large Language Models for Dense Retrieval",
+      "sha256": "ccf0063c581fccf5b60cbce27e4b5c885c95739612c62f86baec6204f9871ac5"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.194.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.194/",
+      "license": "CC BY 4.0",
+      "title": "A Multi-Task Embedder For Retrieval Augmented LLMs",
+      "sha256": "40a33843fec1fbe7e2b8185f7f723c37bc152b22eff009a8350ab05df4cb3288"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.230.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.230/",
+      "license": "CC BY 4.0",
+      "title": "Transferable Embedding Inversion Attack: Uncovering Privacy Risks in Text Embeddings without Model Queries",
+      "sha256": "cc73b0e5e643ecccf53010c6f583b91c59ff26ad99471072f62625ac97053fcc"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.233.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.233/",
+      "license": "CC BY 4.0",
+      "title": "CoCA: Fusing Position Embedding with Collinear Constrained Attention in Transformers for Long Context Window Extending",
+      "sha256": "16d59b1d4c0b6e22c54fb1c20899031e7acdf77560564fb227d0e47550b25063"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.282.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.282/",
+      "license": "CC BY 4.0",
+      "title": "OLIVE: Object Level In-Context Visual Embeddings",
+      "sha256": "62b5802dde6cc3ff236d1bb8e2cff1d74c3cd9e1bcc91cd72a55760ab5db69af"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.287.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.287/",
+      "license": "CC BY 4.0",
+      "title": "Rethinking the Multimodal Correlation of Multimodal Sequential Learning via Generalizable Attentional Results Alignment",
+      "sha256": "c6b6131ffe81c00bf240b9fec56fab192f84ec09261be670c937fd16524c93fe"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.291.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.291/",
+      "license": "CC BY 4.0",
+      "title": "Improving Hateful Meme Detection through Retrieval-Guided Contrastive Learning",
+      "sha256": "af5799817eaeaebb430f14f76bbbed9469ef8ca2d34092e4fc2e0aac7c4f040a"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.353.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.353/",
+      "license": "CC BY 4.0",
+      "title": "Generating Contrastive Narratives Using the Brownian Bridge Process for Narrative Coherence Learning",
+      "sha256": "d7335f5170b3fa5828bc4baff1087bfe67865d7793c92655a53186e79ddc2a36"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.365.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.365/",
+      "license": "CC BY 4.0",
+      "title": "Narrowing the Knowledge Evaluation Gap: Open-Domain Question Answering with Multi-Granularity Answers",
+      "sha256": "e6c218e613b0333d7f4d17c8e33ead644f5aca9d06ff011116ca4772cce723c4"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.370.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.370/",
+      "license": "CC BY 4.0",
+      "title": "Muffin or Chihuahua? Challenging Multimodal Large Language Models with Multipanel VQA",
+      "sha256": "5837f371cfe522f4828729ddf0b69c171b9a3367dcc4f82a93332a8a4ab8dff2"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.371.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.371/",
+      "license": "CC BY 4.0",
+      "title": "WebVoyager: Building an End-to-End Web Agent with Large Multimodal Models",
+      "sha256": "69094c0247e519a50f3457a00830e818f0d1e68233248bb958d3527f7d17d99f"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.397.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.397/",
+      "license": "CC BY 4.0",
+      "title": "Generate-then-Ground in Retrieval-Augmented Generation for Multi-hop Question Answering",
+      "sha256": "6ec1231ebeda9d723dac50165cc3b653365936537b90fa316af89a72901c77d7"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.398.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.398/",
+      "license": "CC BY 4.0",
+      "title": "Multimodal Contextualized Semantic Parsing from Speech",
+      "sha256": "ca4193e2341298c4edd4853239831f011145d3bd886693821657b80c951e8030"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.404.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.404/",
+      "license": "CC BY 4.0",
+      "title": "Advancement in Graph Understanding: A Multimodal Benchmark and Fine-Tuning of Vision-Language Models",
+      "sha256": "bc239eaccc6da824eb5e81a785b6f1cfc906d6df219a375415b4d88bddc8c2e2"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.411.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.411/",
+      "license": "CC BY 4.0",
+      "title": "Cognitive Visual-Language Mapper: Advancing Multimodal Comprehension with Enhanced Visual Knowledge Alignment",
+      "sha256": "7d6cf20e970bab8c6f7ffe20a195e999a5e5b8f9276cc1445f6d8ab2ceae5290"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.417.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.417/",
+      "license": "CC BY 4.0",
+      "title": "STICKERCONV: Generating Multimodal Empathetic Responses from Scratch",
+      "sha256": "2bd69a15b3efd10bba8185e9d508dc104e85d9b69e61140a130812d0da56157a"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.420.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.420/",
+      "license": "CC BY 4.0",
+      "title": "EXAMS-V: A Multi-Discipline Multilingual Multimodal Exam Benchmark for Evaluating Vision Language Models",
+      "sha256": "6f3657fb4cb8b2089cf08f3f9c817428e88fdc3a542d10f65ae894947041e88c"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.438.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.438/",
+      "license": "CC BY 4.0",
+      "title": "PokeMQA: Programmable knowledge editing for Multi-hop Question Answering",
+      "sha256": "d523474766e00b7ccee5be4fae83189ee56ebd9c7cb01cf85f53295800fba7d0"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.463.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.463/",
+      "license": "CC BY 4.0",
+      "title": "DocLLM: A Layout-Aware Generative Language Model for Multimodal Document Understanding",
+      "sha256": "f6d3318e873f2eda537f9c26c60711126e4ea019bb0bf40a4112a467f988731d"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.48.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.48/",
+      "license": "CC BY 4.0",
+      "title": "Token-wise Influential Training Data Retrieval for Large Language Models",
+      "sha256": "acb5b4408ccb0fb3094e5f91c3f71819d8ebf002742f1296143e80c7b39149bb"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.493.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.493/",
+      "license": "CC BY 4.0",
+      "title": "Multimodal Table Understanding",
+      "sha256": "a7d7350b86f0b3ff61cce50cc0c1bad230ee1c8954d72d37b6aeedeae4a8b420"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.50.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.50/",
+      "license": "CC BY 4.0",
+      "title": "VisualWebArena: Evaluating Multimodal Agents on Realistic Visual Web Tasks",
+      "sha256": "6fc85c38c975c2af170c1d1a28f72ba557906d9019d1d9106a15215868bb491e"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.503.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.503/",
+      "license": "CC BY 4.0",
+      "title": "Understanding Retrieval Robustness for Retrieval-augmented Image Captioning",
+      "sha256": "1109b0474610d2a82fa2f3ccfc334baa765724ccde55fa4dcccc2b3fe0245abc"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.517.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.517/",
+      "license": "CC BY 4.0",
+      "title": "Synergistic Interplay between Search and Large Language Models for Information Retrieval",
+      "sha256": "459e10ba8378dddbc6e7e717410e25ee96c8d68defa1ffc455f62c941153b251"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.522.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.522/",
+      "license": "CC BY 4.0",
+      "title": "CofiPara: A Coarse-to-fine Paradigm for Multimodal Sarcasm Target Identification with Large Multimodal Models",
+      "sha256": "fbcc19d4b765031eac7c230585de4873d6a45b37332a152ae7b8d82c0a215855"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.523.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.523/",
+      "license": "CC BY 4.0",
+      "title": "Direct Large Language Model Alignment Through Self-Rewarding Contrastive Prompt Distillation",
+      "sha256": "71c02fc1e00ab9517c247deaafa7f77fed5e5408a26335559f74bb60398023ff"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.533.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.533/",
+      "license": "CC BY 4.0",
+      "title": "To Generate or to Retrieve? On the Effectiveness of Artificial Contexts for Medical Open-Domain Question Answering",
+      "sha256": "59e3e2f3b5da86a0089e7c55c713757f1b1c69668c055e2ea3f3e5f88c2b0f19"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.557.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.557/",
+      "license": "CC BY 4.0",
+      "title": "SyllabusQA: A Course Logistics Question Answering Dataset",
+      "sha256": "d199f0e511aa80d095a8ea3685e7f4fa89ce5277647749a5b78f85525e4feca2"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.564.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.564/",
+      "license": "CC BY 4.0",
+      "title": "Learning Relational Decomposition of Queries for Question Answering from Tables",
+      "sha256": "0c83ef14bac1a99cf7a0427b98c3dd8c3eea26b20d419f56b2892baacfc630c1"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.585.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.585/",
+      "license": "CC BY 4.0",
+      "title": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
+      "sha256": "17afb377ca5ea8cf672efa9a95fca5889713e94c6fd0355f89f8e01651ddfd4d"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.588.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.588/",
+      "license": "CC BY 4.0",
+      "title": "Continual Learning with Semi-supervised Contrastive Distillation for Incremental Neural Machine Translation",
+      "sha256": "3b6d6ee97b56d5664557cb1bc8a3bd490b48d4353120ec16740cc2ffe9e19903"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.59.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.59/",
+      "license": "CC BY 4.0",
+      "title": "An Information Bottleneck Perspective for Effective Noise Filtering on Retrieval-Augmented Generation",
+      "sha256": "a076cf67767470bb39a7d40cdee56a4947ab129b46fd371ef7af48ddd9752e73"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.592.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.592/",
+      "license": "CC BY 4.0",
+      "title": "Hide and Seek in Noise Labels: Noise-Robust Collaborative Active Learning with LLMs-Powered Assistance",
+      "sha256": "34651aec6b968ffa72e078d6aed18cd8bd766eca983fc44ed168c6db6d696cd9"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.605.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.605/",
+      "license": "CC BY 4.0",
+      "title": "Browse and Concentrate: Comprehending Multimodal Content via Prior-LLM Context Fusion",
+      "sha256": "3ee7ba547a2c9578e027ee484cb2ce99215753c8e65cb7f5ca57b936afbbbb51"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.606.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.606/",
+      "license": "CC BY 4.0",
+      "title": "Model Composition for Multimodal Large Language Models",
+      "sha256": "cd478687cf7d31491d16c5da6a091c3c05deb13f64b7c2df40ce9ee254086e3b"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.633.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.633/",
+      "license": "CC BY 4.0",
+      "title": "Less is More: Mitigating Multimodal Hallucination from an EOS Decision Perspective",
+      "sha256": "e08882fbef003787510e9008ef6cd452927974975cbd52b1bc50a65f833201fa"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.642.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.642/",
+      "license": "CC BY 4.0",
+      "title": "Improving Text Embeddings with Large Language Models",
+      "sha256": "a55b3d08150a7266377419deec550c47daa7469639c1bec1602fc66daa6a70eb"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.646.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.646/",
+      "license": "CC BY 4.0",
+      "title": "PairCFR: Enhancing Model Training on Paired Counterfactually Augmented Data through Contrastive Learning",
+      "sha256": "1f938200a1ed329fd4c634dbc6fad73d55e7b1efaabd0d22c3c0b1bd5e1ca0c4"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.658.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.658/",
+      "license": "CC BY 4.0",
+      "title": "VisDiaHalBench: A Visual Dialogue Benchmark For Diagnosing Hallucination in Large Vision-Language Models",
+      "sha256": "047d452e4562eec4880cf7875af5dadcce83e72f03b63f2243f4c35349a7d6b5"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.661.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.661/",
+      "license": "CC BY 4.0",
+      "title": "Search-Adaptor: Embedding Customization for Information Retrieval",
+      "sha256": "9b969f926daefa66ab76bde533e96c97097addef89fc6f7673aef79285b0977e"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.67.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.67/",
+      "license": "CC BY 4.0",
+      "title": "BeamAggR: Beam Aggregation Reasoning over Multi-source Knowledge for Multi-hop Question Answering",
+      "sha256": "2150d42e2181ec815d5a991a87d31f8872362779e4ae2fb6202f99877c2447c3"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.71.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.71/",
+      "license": "CC BY 4.0",
+      "title": "Grounding Language Model with Chunking-Free In-Context Retrieval",
+      "sha256": "dce8c4959f131db6d3add37df6ed9c6215e5dae6b0b0e0e5d22a94f0d081d9c3"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.717.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.717/",
+      "license": "CC BY 4.0",
+      "title": "HOLMES: Hyper-Relational Knowledge Graphs for Multi-hop Question Answering using LLMs",
+      "sha256": "4f7731d6ad0b3740cc393352f5831437b2975566507781c9021f5bc05578a1ca"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.764.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.764/",
+      "license": "CC BY 4.0",
+      "title": "EWEK-QA : Enhanced Web and Efficient Knowledge Graph Retrieval for Citation-based Question Answering Systems",
+      "sha256": "6a339a0fec7ee12983fad6a2926613159439561bf04e545181be18f4a64d8dc1"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.775.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.775/",
+      "license": "CC BY 4.0",
+      "title": "Multimodal ArXiv: A Dataset for Improving Scientific Comprehension of Large Vision-Language Models",
+      "sha256": "4154db16e0349fec6a6f5316f9f0e156e1c4ecb56c1a840ecaf0e634c6369836"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.791.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.791/",
+      "license": "CC BY 4.0",
+      "title": "D2LLM: Decomposed and Distilled Large Language Models for Semantic Search",
+      "sha256": "7cf5a707c8af9f45b512590f8c18c4dec4954ce6af85499246b7b4de5145ba46"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.828.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.828/",
+      "license": "CC BY 4.0",
+      "title": "Steering Llama 2 via Contrastive Activation Addition",
+      "sha256": "3ace1fb9aaa326318c2e452cc1109557a9847ad57edac6aa18ad457711bcee16"
+    },
+    {
+      "path": "../../data/pdfs/2024.acl-long.94.pdf",
+      "source_url": "https://aclanthology.org/2024.acl-long.94/",
+      "license": "CC BY 4.0",
+      "title": "Multimodal Prompt Learning with Missing Modalities for Sentiment Analysis and Emotion Recognition",
+      "sha256": "2fff8d85c81081a6c49277c6a638633994417ef87663d4a4b1c0409977070a84"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1013.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1013/",
+      "license": "CC BY 4.0",
+      "title": "PairDistill: Pairwise Relevance Distillation for Dense Retrieval",
+      "sha256": "0355b761d6ba5022544e349083690cec9601e76ba8376cb103c43beb06720886"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1026.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1026/",
+      "license": "CC BY 4.0",
+      "title": "CasiMedicos-Arg: A Medical Question Answering Dataset Annotated with Explanatory Argumentative Structures",
+      "sha256": "522f66e3d92dd5c20e6278a29888511e2be771fd38f03464012f50f389e09c1f"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.104.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.104/",
+      "license": "CC BY 4.0",
+      "title": "Retrieved Sequence Augmentation for Protein Representation Learning",
+      "sha256": "b221e49fb79ea94f321e17beb5d221dd308efabc5e40d3a06c36c240b6fce1ec"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1059.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1059/",
+      "license": "CC BY 4.0",
+      "title": "TV-TREES: Multimodal Entailment Trees for Neuro-Symbolic Video Reasoning",
+      "sha256": "b52e9a05fef31336d684317e116fdbcb4a1f4f39d62f268a2f6cb336d6ce4df2"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1186.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1186/",
+      "license": "CC BY 4.0",
+      "title": "Retrieval-enriched zero-shot image classification in low-resource domains",
+      "sha256": "562b39949ccf24853e2af6806496d8d08fa018666aa0b58fb31b569609a1944f"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1187.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1187/",
+      "license": "CC BY 4.0",
+      "title": "I-AM-G: Interest Augmented Multimodal Generator for Item Personalization",
+      "sha256": "4a8d667fcb4a5ed0b8fc5163fef0a9c00e75aa1ec4dde2102d67115ce4dacf7c"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1195.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1195/",
+      "license": "CC BY 4.0",
+      "title": "An Empirical Analysis on Spatial Reasoning Capabilities of Large Multimodal Models",
+      "sha256": "9ae9bb086c9403a70a804b29f2d96e09dc6df4d6f91d7a7375330acf22237b4a"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1197.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1197/",
+      "license": "CC BY 4.0",
+      "title": "Local Contrastive Editing of Gender Stereotypes",
+      "sha256": "286087842d3ea30d851d768d93112145617b746cd63b85f6da37d351aa00c6e8"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1201.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1201/",
+      "license": "CC BY 4.0",
+      "title": "Do great minds think alike? Investigating Human-AI Complementarity in Question Answering with CAIMIRA",
+      "sha256": "1ea6355e83c946451b97e0efabc4cf58b115a36f517e3bd61e710f7b5160955b"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.1259.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.1259/",
+      "license": "CC BY 4.0",
+      "title": "LongRAG: A Dual-Perspective Retrieval-Augmented Generation Paradigm for Long-Context Question Answering",
+      "sha256": "0a5f3581f839ff96407a649f98fd32fac56e774f4f11342a83ec6a1e087e441e"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.126.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.126/",
+      "license": "CC BY 4.0",
+      "title": "An Inversion Attack Against Obfuscated Embedding Matrix in Language Model Inference",
+      "sha256": "49b6eb1c9afe19cb77adfc1872a6b520ddd609f42ad76429697f3a4c9cf95294"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.133.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.133/",
+      "license": "CC BY 4.0",
+      "title": "By My Eyes: Grounding Multimodal Large Language Models with Sensor Data via Visual Prompting",
+      "sha256": "b1263dd8486e80331aa0c5910c95cd462e78db1566ad4df01322bb06fd8e3095"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.159.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.159/",
+      "license": "CC BY 4.0",
+      "title": "Does Object Grounding Really Reduce Hallucination of Large Vision-Language Models?",
+      "sha256": "2bb1fc0b469c13df971bf5cb3064dc38d3020e92d14e8ff8a1f2c1beab4014c4"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.199.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.199/",
+      "license": "CC BY 4.0",
+      "title": "EfficientRAG: Efficient Retriever for Multi-Hop Question Answering",
+      "sha256": "e2ff6788fabdefaaf710d09d25d0b03c0572b989f0e8ae81c069a67e30743f5a"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.205.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.205/",
+      "license": "CC BY 4.0",
+      "title": "CoTKR: Chain-of-Thought Enhanced Knowledge Rewriting for Complex Knowledge Graph Question Answering",
+      "sha256": "23caac739d7a976edcc43ed969d51e7b1dd7edac1fe1dfbb19c66642f2da06cd"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.250.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.250/",
+      "license": "CC BY 4.0",
+      "title": "PromptReps: Prompting Large Language Models to Generate Dense and Sparse Representations for Zero-Shot Document Retrieval",
+      "sha256": "b40b173e2d22c75959cd3c0606b17b00f3ae7be38ce91758363aadf4faf4ab25"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.276.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.276/",
+      "license": "CC BY 4.0",
+      "title": "RWKV-CLIP: A Robust Vision-Language Representation Learner",
+      "sha256": "f24bd7981ff37b4a41a2608b58389b100da55f8f1785535fd0f86bf7914a59e7"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.296.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.296/",
+      "license": "CC BY 4.0",
+      "title": "SEACrowd: A Multilingual Multimodal Data Hub and Benchmark Suite for Southeast Asian Languages",
+      "sha256": "3031ed54705ea4169f25ac6632446d11a481245f5a4b3cb334f3d1a9edca988f"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.329.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.329/",
+      "license": "CC BY 4.0",
+      "title": "Benchmarking Vision Language Models for Cultural Understanding",
+      "sha256": "6eb2041d8f36e7fc6ff0cd2e53373924bf02e79ae589715a19e85f312e5215e9"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.347.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.347/",
+      "license": "CC BY 4.0",
+      "title": "Model Internals-based Answer Attribution for Trustworthy Retrieval-Augmented Generation",
+      "sha256": "441a57279588efcfd94a887dbf1c9f9318805da587d8d9a1968162651d8e15e9"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.353.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.353/",
+      "license": "CC BY 4.0",
+      "title": "Do You Know What You Are Talking About? Characterizing Query-Knowledge Relevance For Reliable Retrieval Augmented Generation",
+      "sha256": "6e8f1278e222ea62d14ea5ce49ca0f93182415d81c50cd4e24aa0bab2c842c47"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.369.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.369/",
+      "license": "CC BY 4.0",
+      "title": "UOUO: Uncontextualized Uncommon Objects for Measuring Knowledge Horizons of Vision Language Models",
+      "sha256": "5c2c73dbd141c52bbd6c3139b5c3218739479a37e94be891dbaeb0cc7a80212e"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.373.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.373/",
+      "license": "CC BY 4.0",
+      "title": "Unifying Multimodal Retrieval via Document Screenshot Embedding",
+      "sha256": "46531fc5ffb11c6d033e7f64538ce0cc1ffe6eb6d887987ba9f7f7edfd7855ef"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.418.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.418/",
+      "license": "CC BY 4.0",
+      "title": "Towards Injecting Medical Visual Knowledge into Multimodal LLMs at Scale",
+      "sha256": "3bf2031bc0891a36dddf09c0fceb09efa032665d7d7838c17797e98cf6fffd56"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.434.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.434/",
+      "license": "CC BY 4.0",
+      "title": "SURf: Teaching Large Vision-Language Models to Selectively Utilize Retrieved Information",
+      "sha256": "f033d9a18e1bf30356b4f97d40e495c6ee30ea03f54c7d775b43cb3fa11102ce"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.446.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.446/",
+      "license": "CC BY 4.0",
+      "title": "MIND: Multimodal Shopping Intention Distillation from Large Vision-language Models for E-commerce Purchase Understanding",
+      "sha256": "80de31fc3b533956ed554739fd3ac7d3ad3a230603b344bdc7047eb776f598e7"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.454.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.454/",
+      "license": "CC BY 4.0",
+      "title": "Efficient Vision-Language pre-training via domain-specific learning for human activities",
+      "sha256": "ed4da1f834932bb07aba1ddc59ced2bc12c99ff3b3f3c3cbbb8068e4e01b5418"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.502.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.502/",
+      "license": "CC BY 4.0",
+      "title": "From RAG to Riches: Retrieval Interlaced with Sequence Generation",
+      "sha256": "c63a273f4539fd4ec3b76eb12dd01bad8d44b57040989b3aa19a39a2dcb0be58"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.507.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.507/",
+      "license": "CC BY 4.0",
+      "title": "Assessing “Implicit” Retrieval Robustness of Large Language Models",
+      "sha256": "fe4301043c1b693800f8a3c60c544bfd46e5d8f0ce225ff9de830238e0a211b6"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.510.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.510/",
+      "license": "CC BY 4.0",
+      "title": "Statistical Uncertainty in Word Embeddings: GloVe-V",
+      "sha256": "d1d02b04e47be1864b6eeaa697248a52756f2005f4961f939ab3c207ce49ad90"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.549.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.549/",
+      "license": "CC BY 4.0",
+      "title": "MQuinE: a Cure for “Z-paradox” in Knowledge Graph Embedding",
+      "sha256": "918dd88fbe4e25a4f34d9f248bbaf75937ca01aed9bdd6429943c207bcd37226"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.579.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.579/",
+      "license": "CC BY 4.0",
+      "title": "MixGR: Enhancing Retriever Generalization for Scientific Domain through Complementary Granularity",
+      "sha256": "1c55eece0b5e18646d350c9d30ec7728061feb9d2f59276a274919044ce948b5"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.58.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.58/",
+      "license": "CC BY 4.0",
+      "title": "BlendFilter: Advancing Retrieval-Augmented Large Language Models via Query Generation Blending and Knowledge Filtering",
+      "sha256": "be09cab66607863dcd01839ec661f9c081883fdb557d5a88f28ece94e26f4fc0"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.61.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.61/",
+      "license": "CC BY 4.0",
+      "title": "Bridging Cultures in the Kitchen: A Framework and Benchmark for Cross-Cultural Recipe Retrieval",
+      "sha256": "11070eb4fd7a3f472ab273d4ada55869ff8e7dde93ac51b63c9007ef0d5f980f"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.610.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.610/",
+      "license": "CC BY 4.0",
+      "title": "ATM: Adversarial Tuning Multi-agent System Makes a Robust Retrieval-Augmented Generator",
+      "sha256": "4068bb81a4bc1f45fc4738d6eee1f7d0d000d6a6ae64578132e9e0073faf77ad"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.614.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.614/",
+      "license": "CC BY 4.0",
+      "title": "Towards Probing Speech-Specific Risks in Large Multimodal Models: A Taxonomy, Benchmark, and Insights",
+      "sha256": "355706b513c5a0edcee08513746cc4c77e13ebb3bab9359579601bbbf216ccf1"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.62.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.62/",
+      "license": "CC BY 4.0",
+      "title": "RULE: Reliable Multimodal RAG for Factuality in Medical Vision Language Models",
+      "sha256": "a9fa476dd4ad89212869fa58133633102cf9b6e15b5eda7c038b788f3ae5de45"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.636.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.636/",
+      "license": "CC BY 4.0",
+      "title": "Improve Dense Passage Retrieval with Entailment Tuning",
+      "sha256": "04fbe312c9d89a5b59472d83109ac4ec30596281dbe514b6273e4ec906147f24"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.638.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.638/",
+      "license": "CC BY 4.0",
+      "title": "TEMA: Token Embeddings Mapping for Enriching Low-Resource Language Models",
+      "sha256": "9707a40c5335d60a61ae6609cb4cc6dd149ca1cc9376bd2c96310fb9b638ef9e"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.666.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.666/",
+      "license": "CC BY 4.0",
+      "title": "Applying Contrastive Learning to Code Vulnerability Type Classification",
+      "sha256": "9e610ad49cc27c73df7537259aa4ab82a7dbfc792a04433a51efa6adbeb467fb"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.727.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.727/",
+      "license": "CC BY 4.0",
+      "title": "Analysis of Plan-based Retrieval for Grounded Text Generation",
+      "sha256": "659251e471421432c03c65cdc058eb653d11b89b23d60cb2d43cbb37eea2a6bf"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.73.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.73/",
+      "license": "CC BY 4.0",
+      "title": "Learning Interpretable Legal Case Retrieval via Knowledge-Guided Case Reformulation",
+      "sha256": "ac26fc8881231b9b88f72dec26ea520c3de445d7cb6c703d1a5bfec60150ee71"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.736.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.736/",
+      "license": "CC BY 4.0",
+      "title": "Language Concept Erasure for Language-invariant Dense Retrieval",
+      "sha256": "52f714da30e43b31fc64bcbab4fe367947789970ff603b92fef639662fc0ceec"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.741.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.741/",
+      "license": "CC BY 4.0",
+      "title": "CommVQA: Situating Visual Question Answering in Communicative Contexts",
+      "sha256": "5d0a9155d36b84854f5382ae136e4d31ae1ca24ae70a403e2ea03fece5bb869a"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.778.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.778/",
+      "license": "CC BY 4.0",
+      "title": "MAIR: A Massive Benchmark for Evaluating Instructed Retrieval",
+      "sha256": "b1435373e9c7355842c2330955e79bde0e258c74a5318f4c49a357c72012fde5"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.845.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.845/",
+      "license": "CC BY 4.0",
+      "title": "Dense X Retrieval: What Retrieval Granularity Should We Use?",
+      "sha256": "28296441e7a995a64436dd9e065814faac24a395fd6754ccd2c58149f3ace660"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.851.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.851/",
+      "license": "CC BY 4.0",
+      "title": "Joint Pre-Encoding Representation and Structure Embedding for Efficient and Low-Resource Knowledge Graph Completion",
+      "sha256": "2080a289d3efd686e212789ae3b8056553dc5265fa4214cd1bedc7a8db3691a5"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.867.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.867/",
+      "license": "CC BY 4.0",
+      "title": "DocEdit-v2: Document Structure Editing Via Multimodal LLM Grounding",
+      "sha256": "2b05ea093c00e85c663e537e24e596b8601fb794ae18577e9adfe1879df055f5"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.873.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.873/",
+      "license": "CC BY 4.0",
+      "title": "ERVQA: A Dataset to Benchmark the Readiness of Large Vision Language Models in Hospital Environments",
+      "sha256": "e27aba361836452dce6edad01908d618067a8049f121384fb69b544b6b1d69fc"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.876.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.876/",
+      "license": "CC BY 4.0",
+      "title": "Revisiting Supervised Contrastive Learning for Microblog Classification",
+      "sha256": "59f703f30bafb82556478901f2cdf2f10246dd4113a1ea690c83d6b4d6c5a64f"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.881.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.881/",
+      "license": "CC BY 4.0",
+      "title": "Global Reward to Local Rewards: Multimodal-Guided Decomposition for Improving Dialogue Agents",
+      "sha256": "c77b2176c3f61a60659c9fbf5744b97ea6e6656f23db3cf3ff97ed7e445e4e07"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.956.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.956/",
+      "license": "CC BY 4.0",
+      "title": "Adaptive Question Answering: Enhancing Language Model Proficiency for Addressing Knowledge Conflicts with Source Citations",
+      "sha256": "069da091de73a49895cbed24f2d9911f58401ed31dce9367b7a7e36ed5999a48"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.96.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.96/",
+      "license": "CC BY 4.0",
+      "title": "Glue pizza and eat rocks - Exploiting Vulnerabilities in Retrieval-Augmented Generative Models",
+      "sha256": "4a8138a9eaa1bce8fc300cdeaa9c83ce64f4440c99b596b5687c4e54d2cfd0e0"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.97.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.97/",
+      "license": "CC BY 4.0",
+      "title": "Predicate Debiasing in Vision-Language Models Integration for Scene Graph Generation Enhancement",
+      "sha256": "9186bf586eb7b778d80d2c3735a7178f0848778c77d8042dec206f77f7a6bf26"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.972.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.972/",
+      "license": "CC BY 4.0",
+      "title": "Dual-oriented Disentangled Network with Counterfactual Intervention for Multimodal Intent Detection",
+      "sha256": "e55da52f6a7531ef2ac6ae69c334c29779fe65191a3a48b7bb3e67c3f619b5da"
+    },
+    {
+      "path": "../../data/pdfs/2024.emnlp-main.973.pdf",
+      "source_url": "https://aclanthology.org/2024.emnlp-main.973/",
+      "license": "CC BY 4.0",
+      "title": "From LLMs to MLLMs: Exploring the Landscape of Multimodal Jailbreaking",
+      "sha256": "24fdda551ec5905c20f2fa08246cd5e169b5c48db285d669a56cec8fffcc0cce"
+    }
+  ]
+}

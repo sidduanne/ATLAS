@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageOps
 
+from app.services.images import on_white
+
 
 @dataclass
 class OCRResult:
@@ -18,12 +20,8 @@ def extract_image_text(image: Image.Image) -> OCRResult:
     image = ImageOps.exif_transpose(image)
     if image.width * image.height > 20_000_000:
         return OCRResult("", "failed", "OCR supports images up to 20 megapixels")
-    # Transparent screenshots need a white background, not a black alpha discard.
-    rgba = image.convert("RGBA")
-    rgb = Image.new("RGB", rgba.size, "white")
-    rgb.paste(rgba, mask=rgba.getchannel("A"))
     buffer = io.BytesIO()
-    rgb.save(buffer, format="PNG")
+    on_white(image).save(buffer, format="PNG")
     try:
         result = subprocess.run(
             [os.getenv("TESSERACT_CMD", "tesseract"), "stdin", "stdout", "-l", os.getenv("OCR_LANGUAGE", "eng"), "--psm", "3"],

@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from app.models import Document, Passage
+from app.models import Document, Figure, Passage
 from app.models.review import EvaluationQuery
 from conftest import vector
 
@@ -26,7 +26,8 @@ def test_human_judgment_verification_and_invalidation(client, db):
     assert client.get('/api/v1/research/readiness').json()['verified_text_queries'] == 1
     client.post(f'/api/v1/research/queries/{qid}/judgments', json={'item_id':item.id,'relevant':False})
     assert client.get('/api/v1/research/queries/export').json()['queries'] == []
-    assert client.post(f'/api/v1/research/queries/{qid}/verify').status_code == 422
+    assert client.post(f'/api/v1/research/queries/{qid}/verify').json()["verified"]
+    assert client.get('/api/v1/research/queries/export').json()['queries'][0]['relevant_passage_ids'] == []
 
 
 def test_readiness_and_runs_block_without_human_ground_truth(client):
@@ -71,3 +72,27 @@ def test_figure_caption_nul_is_sanitized(client, db):
     store_figures([(1, Image.new('RGB',(64,64),'blue'), 'broken\x00caption')], item.document_id, db, created)
     db.commit()
     assert db.scalar(select(Figure)).caption == 'brokencaption'
+
+
+def test_figure_rankings_pool_baseline_and_caption_hits(client, db, monkeypatch):
+    item = add_passage(db)
+    monkeypatch.setattr("app.api.workspace.embed_image_query", lambda _: [1, 0] + [0] * 510)
+    figures = [
+        Figure(document_id=item.document_id, caption="Unrelated", storage_path=f"{i}.png",
+               embedding=[1, i / 10] + [0] * 510)
+        for i in range(8)
+    ]
+    target = Figure(document_id=item.document_id, caption="Figure 1. Contrastive encoders",
+                    storage_path="target.png", embedding=[0, 1] + [0] * 510)
+    db.add_all([*figures, target])
+    db.commit()
+    url = "/api/v1/search/images?q=contrastive+encoders"
+    result = client.get(url).json()
+    assert result["method"] == "clip"
+    assert target.id not in [figure["figure_id"] for figure in result["results"]]
+    result = client.get(url + "&method=hybrid").json()
+    assert result["method"] == "clip_hybrid"
+    assert result["results"][0]["figure_id"] == target.id
+    query = client.post("/api/v1/research/queries", json={"query": "contrastive encoders", "modality": "image"}).json()
+    pool = client.post(f"/api/v1/research/queries/{query['id']}/pool").json()["candidates"]
+    assert {entry["item_id"] for entry in pool} == {target.id, *(f.id for f in figures[:5])}
