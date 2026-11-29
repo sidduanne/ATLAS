@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 
 from app.core import data_path
 from app.models import Document, Figure, ImageText, Passage, ReviewEvent, ReviewLabel, SourceAsset
-from app.services.ingestion import OCRResult, extract_image_text, split_text, store_figures
+from app.services.ingestion import OCRResult, extract_figures, extract_image_text, split_text, store_figures
 from app.services.learning import uncertainty
 from conftest import vector
 
@@ -293,10 +293,12 @@ def test_human_judgment_verification_and_invalidation(client, db):
     assert client.post(f'/api/v1/research/queries/{qid}/verify').json()['verified']
     exported = client.get('/api/v1/research/queries/export').json()
     assert exported['queries'][0]['relevant_passage_ids'] == [item.id]
+    assert exported['queries'][0]['judged_item_ids'] == [item.id]
     assert client.get('/api/v1/research/readiness').json()['verified_text_queries'] == 1
     client.post(f'/api/v1/research/queries/{qid}/judgments', json={'item_id':item.id,'relevant':False})
     assert client.get('/api/v1/research/queries/export').json()['queries'] == []
-    assert client.post(f'/api/v1/research/queries/{qid}/verify').status_code == 422
+    assert client.post(f'/api/v1/research/queries/{qid}/verify').json()["verified"]
+    assert client.get('/api/v1/research/queries/export').json()['queries'][0]['relevant_passage_ids'] == []
 
 
 def test_readiness_and_runs_block_without_human_ground_truth(client):
@@ -338,3 +340,73 @@ def test_figure_caption_nul_is_sanitized(client, db):
     store_figures([(1, Image.new('RGB',(64,64),'blue'), 'broken\x00caption')], item.document_id, db, created)
     db.commit()
     assert db.scalar(select(Figure)).caption == 'brokencaption'
+
+
+def test_captioned_crop_preserves_multiple_figure_panels(tmp_path):
+    path = tmp_path / "panels.pdf"
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        for x, color in ((60, "red"), (155, "blue")):
+            data = io.BytesIO()
+            Image.new("RGB", (72, 56), color).save(data, format="PNG")
+            page.insert_image(pymupdf.Rect(x, 70, x + 72, 126), stream=data.getvalue())
+        page.insert_text((60, 147), "Figure 1. Two model encoders for paired training.")
+        pdf.save(path)
+    [(page, image, caption)] = extract_figures(path)
+    assert page == 1
+    assert caption == "Figure 1. Two model encoders for paired training."
+    colors = {color for _, color in image.getcolors(maxcolors=256)}
+    assert (255, 0, 0) in colors and (0, 0, 255) in colors
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "P"])
+def test_transparent_upload_uses_white_preview_and_clip_input(client, monkeypatch, mode):
+    image = Image.new("RGBA", (60, 60), (0, 0, 0, 0))
+    ImageDraw.Draw(image).rectangle((20, 20, 40, 40), fill=(0, 0, 0, 255))
+    if mode == "P":
+        image = image.quantize(colors=2)
+    payload = io.BytesIO()
+    image.save(payload, format="PNG")
+    received = []
+
+    def embed(images):
+        received.extend(images)
+        return [[1, *([0] * 511)] for _ in images]
+
+    monkeypatch.setattr("app.services.encoders.embed_images", embed)
+    monkeypatch.setattr("app.services.ingestion.extract_image_text", lambda _: OCRResult("", "no_text"))
+    response = client.post("/api/v1/documents/upload-image", files={"file": ("transparent.png", payload.getvalue())})
+    assert response.status_code == 200
+    result = response.json()
+    source = client.get(f"/api/v1/documents/{result['document_id']}/source").content
+    preview = client.get(f"/api/v1/figures/{result['ocr']['figure_id']}/image").content
+    assert Image.open(io.BytesIO(source)).convert("RGBA").getpixel((0, 0))[3] == 0
+    for pixels in (received[0], Image.open(io.BytesIO(preview))):
+        assert pixels.getpixel((0, 0)) == (255, 255, 255)
+        assert pixels.getpixel((30, 30)) == (0, 0, 0)
+
+
+def test_figure_rankings_pool_baseline_and_caption_hits(client, db, monkeypatch):
+    item = add_passage(db)
+    monkeypatch.setattr("app.services.encoders.embed_image_query", lambda _: [1, 0] + [0] * 510)
+    figures = [
+        Figure(document_id=item.document_id, caption="Unrelated", storage_path=f"{i}.png",
+               embedding=[1, i / 10] + [0] * 510)
+        for i in range(8)
+    ]
+    target = Figure(document_id=item.document_id, caption="Figure 1. Contrastive encoders",
+                    storage_path="target.png", embedding=[0, 1] + [0] * 510)
+    db.add_all([*figures, target])
+    db.commit()
+    url = "/api/v1/search/images?q=contrastive+encoders"
+    result = client.get(url).json()
+    assert result["method"] == "clip"
+    assert target.id not in [figure["figure_id"] for figure in result["results"]]
+    result = client.get(url + "&method=hybrid").json()
+    assert result["method"] == "clip_hybrid"
+    assert result["results"][0]["figure_id"] == target.id
+    query = client.post("/api/v1/research/queries", json={"query": "contrastive encoders", "modality": "image"}).json()
+    pool = client.post(f"/api/v1/research/queries/{query['id']}/pool").json()["candidates"]
+    assert {entry["item_id"] for entry in pool} == {target.id, *(f.id for f in figures[:5])}
+    chat = client.post("/api/v1/chat", json={"message": "contrastive encoders", "method": "images"}).json()
+    assert chat["results"][0]["figure_id"] == target.id

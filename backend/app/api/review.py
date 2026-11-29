@@ -88,8 +88,10 @@ def analytics(db: Session = Depends(get_db)):
 @router.get("/experiments")
 def experiment_results():
     reports = {}
-    for name in ("retrieval_summary", "active_learning", "index_benchmark"):
-        path = RESULTS_DIR / f"{name}.json"
+    paths = {name: RESULTS_DIR / f"{name}.json" for name in
+             ("retrieval_summary", "active_learning", "active_learning_controlled", "index_benchmark")}
+    paths["retrieval_pilot"] = RESULTS_DIR / "pilot" / "retrieval_summary.json"
+    for name, path in paths.items():
         if path.exists():
             try:
                 reports[name] = json.loads(path.read_text())

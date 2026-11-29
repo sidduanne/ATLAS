@@ -1,5 +1,5 @@
 export type Tab = 'Search' | 'Library' | 'Review' | 'Experiments';
-export type Method = 'hybrid' | 'semantic' | 'keyword' | 'images';
+export type Method = 'hybrid' | 'semantic' | 'keyword' | 'images' | 'image_clip';
 export type ItemType = 'passage' | 'figure';
 
 export type Result = {
@@ -37,7 +37,8 @@ export const METHOD_NAMES: Record<Method, string> = {
   hybrid: 'Hybrid search',
   semantic: 'Semantic text',
   keyword: 'Keyword baseline',
-  images: 'Figures · CLIP',
+  images: 'Figures · CLIP + captions',
+  image_clip: 'Figures · CLIP only',
 };
 
 export const pretty = (value: string) => value.replaceAll('_', ' ');

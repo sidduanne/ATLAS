@@ -45,8 +45,11 @@ export default function SearchPage({ stats, view, setView, refresh, notify, open
         setHistory(h => [...h, query].slice(-10));
         setTurns(t => [...t, { query, message: reply.message }]);
       } else {
-        const endpoint = method === 'semantic' ? '/search' : `/search/${method}`;
-        results = (await api<{ results: Result[] }>(`${endpoint}?q=${encodeURIComponent(query)}&limit=5`)).results;
+        const imageMethod = method === 'images' ? 'hybrid' : method === 'image_clip' ? 'clip' : null;
+        const endpoint = imageMethod ? '/search/images' : method === 'semantic' ? '/search' : `/search/${method}`;
+        const params = new URLSearchParams({ q: query, limit: '5' });
+        if (imageMethod) params.set('method', imageMethod);
+        results = (await api<{ results: Result[] }>(`${endpoint}?${params}`)).results;
       }
       setView({ results, elapsed: performance.now() - started });
       await refresh();
@@ -124,7 +127,7 @@ function Results({ view, method, openPreview, openImageText }:
         <h2>{results.length} sources</h2>
         <span>{elapsed != null ? `${elapsed.toFixed(0)} ms · ` : ''}{METHOD_NAMES[method]}</span>
       </div>
-      <div className={method === 'images' ? 'figure-grid' : 'result-list'}>
+      <div className={method === 'images' || method === 'image_clip' ? 'figure-grid' : 'result-list'}>
         {results.map((item, i) => (
           <article className="result-card" key={`${item.passage_id || item.figure_id || item.item_id}-${i}`}>
             <div className="result-top">

@@ -7,9 +7,15 @@ type Reports = Record<string, Record<string, unknown>>;
 
 const EXPERIMENTS = [
   { key: 'retrieval_summary', title: '01 / Retrieval effectiveness', script: 'evaluate_retrieval.py',
-    description: 'Keyword, Sentence-BERT, hybrid, and CLIP retrieval. Precision@5, Recall@5, MRR, and NDCG@5.' },
+    description: 'Keyword, Sentence-BERT, hybrid text, CLIP, and CLIP with captions. Precision@5, Recall@5, MRR, and NDCG@5.' },
+  { key: 'retrieval_pilot', title: 'Provisional retrieval pilot',
+    script: 'evaluate_retrieval.py --dataset experiments/datasets/final_pilot_judgments.json --output-dir experiments/results/pilot',
+    description: 'Assistant-reviewed text and figure pools pending independent human verification.' },
   { key: 'active_learning', title: '02 / Label efficiency', script: 'evaluate_active_learning.py',
     description: 'Entropy and margin versus random selection under equal budgets, using a fixed held-out set.' },
+  { key: 'active_learning_controlled', title: 'Controlled label-efficiency pilot',
+    script: 'evaluate_active_learning.py --controlled-manifest experiments/datasets/final_corpus.json --budgets 8 16 32 64 96 --seeds 10',
+    description: 'Construction-rule labels from licensed papers and controlled anomalies.' },
   { key: 'index_benchmark', title: '03 / Index performance', script: 'benchmark_index.py',
     description: 'Exact versus HNSW at increasing corpus sizes. Median, p95 latency, and Recall@K.' },
 ];
@@ -86,7 +92,9 @@ function Report({ data }: { data?: Record<string, unknown> }) {
   }
   if (data.curves) {
     return <>
-      <div className="report-note">HELD-OUT MACRO F1 · {String(data.heldout_count)} items · {String(data.seeds)} seeds</div>
+      <div className="report-note">HELD-OUT MACRO F1 · {String(data.heldout_count)} items · {String(data.seeds)} seeds
+        {typeof data.label_source === 'string' && ` · ${data.label_source}`}
+      </div>
       <Table head={['Selection', 'Labels', 'Macro F1', 'Std.']}
         rows={(data.curves as Row[]).map(v => [v.strategy, v.labels_reviewed, fixed(v.mean_f1), fixed(v.std_f1)])} />
     </>;
@@ -155,7 +163,7 @@ function ResearchPanel() {
 
       <details className="judging-workspace">
         <summary>Human relevance judgments</summary>
-        <p className="helper">Pool the top 5 results from every applicable method. Judge relevance to the query, independent of retrieval rank. Recall is relative to this pool; more exhaustive judgments give stronger evidence.</p>
+        <p className="helper">Pool the top 5 results from each applicable method, including both figure rankings. Judge each item independently of rank. A completed pool with no relevant results receives zero recall.</p>
         <NewQueryForm busy={busy} onCreate={(query, modality, clear) => act(async () => {
           setSelected((await research<Query>('/queries', { query, modality })).id);
           clear();

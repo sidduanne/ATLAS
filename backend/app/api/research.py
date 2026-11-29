@@ -29,8 +29,8 @@ SCRIPTS = {"retrieval": "evaluate_retrieval.py", "active_learning": "evaluate_ac
            "index": "benchmark_index.py"}
 
 
-def get_query(db, query_id) -> EvaluationQuery:
-    query = db.get(EvaluationQuery, query_id)
+def get_query(db, query_id, *, for_update=False) -> EvaluationQuery:
+    query = db.get(EvaluationQuery, query_id, with_for_update=for_update)
     if query is None:
         raise HTTPException(404, "Query not found")
     return query
@@ -70,8 +70,8 @@ def list_queries(db: Session = Depends(get_db)):
 @router.post("/queries/{query_id}/pool")
 def pool_candidates(query_id: int, db: Session = Depends(get_db)):
     """Add the top 5 results of every applicable method as unjudged candidates."""
-    query = get_query(db, query_id)
-    methods, key = ((search.images,), "figure_id") if query.modality == "image" else \
+    query = get_query(db, query_id, for_update=True)
+    methods, key = ((search.images, search.image_hybrid), "figure_id") if query.modality == "image" else \
         ((search.semantic, search.keyword, search.hybrid), "passage_id")
     ids = {result[key] for method in methods for result in method(db, query.query, 5)}
     existing = set(db.scalars(select(EvaluationCandidate.item_id).where(EvaluationCandidate.query_id == query.id)))
@@ -90,7 +90,7 @@ class Judgment(BaseModel):
 
 @router.post("/queries/{query_id}/judgments")
 def judge(query_id: int, body: Judgment, db: Session = Depends(get_db)):
-    query = db.get(EvaluationQuery, query_id)
+    query = db.get(EvaluationQuery, query_id, with_for_update=True)
     candidate = db.scalar(select(EvaluationCandidate).where(EvaluationCandidate.query_id == query_id,
                                                             EvaluationCandidate.item_id == body.item_id))
     if query is None or candidate is None:
@@ -103,10 +103,10 @@ def judge(query_id: int, body: Judgment, db: Session = Depends(get_db)):
 
 @router.post("/queries/{query_id}/verify")
 def verify(query_id: int, db: Session = Depends(get_db)):
-    query = get_query(db, query_id)
+    query = get_query(db, query_id, for_update=True)
     judged = [c["relevant"] for c in query_payload(db, query)["candidates"]]
-    if not judged or None in judged or True not in judged:
-        raise HTTPException(422, "Judge every pooled candidate and identify at least one relevant result before verifying")
+    if not judged or None in judged:
+        raise HTTPException(422, "Judge every pooled candidate before verifying")
     query.verified = True
     db.commit()
     return query_payload(db, query)
@@ -117,9 +117,11 @@ def export_queries(db: Session = Depends(get_db)):
     output = []
     for query in db.scalars(select(EvaluationQuery).where(EvaluationQuery.verified.is_(True)).order_by(EvaluationQuery.id)):
         key = "relevant_figure_ids" if query.modality == "image" else "relevant_passage_ids"
-        relevant = [c["item_id"] for c in query_payload(db, query)["candidates"] if c["relevant"] is True]
-        output.append({"id": f"Q{query.id}", "query": query.query, "modality": query.modality, key: relevant})
-    return {"judgments_verified": True, "queries": output,
+        candidates = query_payload(db, query)["candidates"]
+        output.append({"id": f"Q{query.id}", "query": query.query, "modality": query.modality,
+                       "judged_item_ids": [c["item_id"] for c in candidates if c["relevant"] is not None],
+                       key: [c["item_id"] for c in candidates if c["relevant"] is True]})
+    return {"judgments_verified": True, "judgment_source": "human review", "queries": output,
             "notes": "Human-verified pooled judgments. Recall is relative to the judged pool; "
                      "relevant items outside the pool may be missing."}
 

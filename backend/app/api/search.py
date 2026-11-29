@@ -35,8 +35,9 @@ def hybrid_search(q: str = Query(min_length=3, max_length=500), limit: int = Que
 
 @router.get("/search/images")
 def image_search(q: str = Query(min_length=2, max_length=500), limit: int = Query(5, ge=1, le=50),
-                 db: Session = Depends(get_db)):
-    return {"query": q.strip(), "method": "clip", "results": search.images(db, q, limit)}
+                 db: Session = Depends(get_db), method: Literal["clip", "hybrid"] = "clip"):
+    return {"query": q.strip(), "method": "clip_hybrid" if method == "hybrid" else "clip",
+            "results": search.images(db, q, limit, with_captions=method == "hybrid")}
 
 
 Turn = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)]
@@ -45,7 +46,7 @@ Turn = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max
 class ChatBody(BaseModel):
     message: Turn
     history: list[Annotated[str, Field(max_length=500)]] = Field(default_factory=list, max_length=10)
-    method: Literal["semantic", "keyword", "hybrid", "images"] = "hybrid"
+    method: Literal["semantic", "keyword", "hybrid", "images", "image_clip"] = "hybrid"
 
 
 @router.post("/chat")

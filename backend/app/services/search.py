@@ -71,12 +71,34 @@ def hybrid(db, query, limit) -> list[dict]:
             for pid in best]
 
 
-def images(db, query, limit) -> list[dict]:
-    """CLIP text-to-image similarity over figure embeddings."""
-    distance = Figure.embedding.cosine_distance(encoders.embed_image_query(_clean(query))).label("distance")
-    rows = db.execute(select(Figure, Document, distance).join(Document, Figure.document_id == Document.id)
-                      .where(Figure.embedding.is_not(None)).order_by(distance, Figure.id).limit(limit)).all()
-    return [{**item_payload(f, "figure", d), "figure_id": f.id, "similarity": 1 - float(dist)} for f, d, dist in rows]
+def images(db, query, limit, *, with_captions=False) -> list[dict]:
+    """Rank figures with CLIP, optionally fusing the result with caption matches."""
+    query = _clean(query)
+    distance = Figure.embedding.cosine_distance(encoders.embed_image_query(query)).label("distance")
+    embedded = select(Figure, Document, distance).join(Document, Figure.document_id == Document.id).where(
+        Figure.embedding.is_not(None))
+    depth = max(30, limit) if with_captions else limit
+    rows = db.execute(embedded.order_by(distance, Figure.id).limit(depth)).all()
+    words = re.findall(r"[^\W_]+", query.lower()) if with_captions else []
+    if words:
+        caption = func.to_tsvector("english", Figure.caption)
+        terms = func.to_tsquery("english", " | ".join(dict.fromkeys(words)))
+        lexical = db.execute(embedded.where(caption.op("@@")(terms))
+                             .order_by(func.ts_rank(caption, terms).desc(), distance, Figure.id)
+                             .limit(depth)).all()
+        rows_by_id = {row[0].id: row for row in [*rows, *lexical]}
+        scores = defaultdict(float)
+        for ranking, weight in ((rows, 1.0), (lexical, 0.9)):
+            for rank, (figure, _, _) in enumerate(ranking, start=1):
+                scores[figure.id] += weight / (20 + rank)
+        ranked_ids = sorted(scores, key=lambda item_id: (-scores[item_id], rows_by_id[item_id][2], item_id))
+        rows = [rows_by_id[item_id] for item_id in ranked_ids]
+    return [{**item_payload(f, "figure", d), "figure_id": f.id, "similarity": 1 - float(dist)}
+            for f, d, dist in rows[:limit]]
 
 
-METHODS = {"semantic": semantic, "keyword": keyword, "hybrid": hybrid, "images": images}
+def image_hybrid(db, query, limit) -> list[dict]:
+    return images(db, query, limit, with_captions=True)
+
+
+METHODS = {"semantic": semantic, "keyword": keyword, "hybrid": hybrid, "images": image_hybrid, "image_clip": images}

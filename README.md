@@ -2,7 +2,7 @@
 
 A research prototype that searches technical PDFs, images and text, and learns from human review.
 
-- **Search:** four methods. **Keyword** is PostgreSQL full-text search. **Semantic** uses Sentence-BERT embeddings. **Hybrid** combines the two with reciprocal-rank fusion. **Figure search** uses CLIP to match a text description against extracted images. A conversation mode refines a search using your previous messages.
+- **Search:** **Keyword** is PostgreSQL full-text search. **Semantic** uses Sentence-BERT embeddings. **Hybrid** combines the two with reciprocal-rank fusion. **Figure search** can rank extracted images by CLIP alone or fuse CLIP with caption matches. A conversation mode refines a search using your previous messages.
 - **Review:** people label passages and figures. A lightweight classifier, trained on frozen embeddings, then decides which uncertain item to show next. This is active learning.
 - **Experiments:** measure retrieval quality, label efficiency (uncertainty sampling against random selection), and the speed and recall of an exact index against an HNSW index.
 
@@ -73,8 +73,8 @@ scripts/               import_corpus.py, prepare_anomalies.py
 
 **Library.**
 - **Uploads.** Upload PDFs, PNG/JPEG/WebP images, or pasted text, and record the original URL and the *actual* reuse license. A hosting site alone, such as arXiv, does not establish a reuse license.
-- **What gets indexed.** PDFs are split into text passages and embedded. Embedded images and clusters of vector drawings are cropped out as figures and CLIP-embedded. Scanned pages go through OCR.
-- **Image text.** Uploaded images are OCR'd automatically at full resolution, and the text becomes searchable passages. For PDF figure crops, use **Image text** (or **Extract image text** on a search result).
+- **What gets indexed.** PDFs are split into text passages and embedded. Caption-guided extraction groups nearby figure panels and labels. Raster and vector crops are CLIP-embedded. Scanned pages go through OCR.
+- **Image text.** Uploaded images are OCR'd automatically at full resolution, and the text becomes searchable passages. Transparent images are composited onto white for OCR, CLIP, and previews. For PDF figure crops, use **Image text** (or **Extract image text** on a search result).
 - **Older records without a source.** **Attach PDF** adds the original file to such a record. It keeps the existing passage IDs and indexes the figures.
 - **Failed uploads.** Any failed upload is rolled back completely, including files already written.
 
@@ -95,7 +95,7 @@ scripts/               import_corpus.py, prepare_anomalies.py
 **Experiments.** The page shows search latency, the saved reports, and a research panel:
 1. **Readiness:** missing sources and licenses, label counts, and how many queries have been verified.
 2. **Human relevance judgments:**
-   - Write a held-out query, then use **Pool search results** to collect the top 5 from every method.
+   - Write a held-out query, then use **Pool search results** to collect the top 5 from every applicable method, including both figure rankings.
    - Mark each result **Relevant** or **Not relevant**, then **Verify** the query.
    - Changing a judgment later removes the verification.
    - These judgments are separate from the Review labels.
@@ -105,13 +105,14 @@ scripts/               import_corpus.py, prepare_anomalies.py
 
 All commands run inside the backend container. Reports are written to the `atlas_results` volume and appear on the Experiments page.
 
-**Retrieval quality:** Precision@5, Recall@5, MRR and NDCG@5. Text queries run keyword, semantic and hybrid search; image queries run CLIP.
+**Retrieval quality** measures Precision@5, pooled Recall@5, MRR@5, and NDCG@5. Text queries compare keyword, semantic, and hybrid search. Image queries compare CLIP with caption-assisted CLIP.
 ```bash
 docker compose exec backend python experiments/evaluate_retrieval.py
 ```
 - **Default dataset.** `experiments/datasets/retrieval_queries.json` holds three provisional text queries. Each entry looks like `{"id", "query", "modality": "text"|"image", "relevant_passage_ids" | "relevant_figure_ids"}`.
 - **Using your own judgments.** Pass `--dataset`, or use **Evaluate judged queries** in the UI, which takes a snapshot of your verified queries.
 - **Recall is limited by the pool.** Recall only counts the judged pool, so relevant items outside it are missed.
+- **New results need judgments.** Verified exports contain all judged candidate IDs. If a method retrieves a new result, the evaluator excludes that query from every method until you re-pool and judge it.
 
 **Active learning:** a retrospective replay over your human labels.
 ```bash
@@ -143,6 +144,20 @@ docker compose exec backend python scripts/prepare_anomalies.py --passage-id 1
 ```
 This writes duplicate, corrupted, out-of-domain, irrelevant and ambiguous variants of a passage, with suggested labels marked **unverified**. Judge them yourself, add the ones you keep through Library, and label them in Review.
 
+## Reproduce the final-slide experiments
+
+The [final report](docs/FINAL_REPORT.md) documents the measurements and the remaining human verification. The [final corpus manifest](experiments/datasets/final_corpus.json) pins 111 ACL Anthology PDFs by URL and SHA-256. Download each article's PDF into `data/pdfs/` using the filename in the manifest. Run the importer to verify checksums and index the PDFs.
+
+```bash
+docker compose exec backend python scripts/import_corpus.py experiments/datasets/final_corpus.json --pdf-dir /app/import --apply
+docker compose exec backend python experiments/benchmark_index.py --manifest experiments/datasets/final_corpus.json --dataset experiments/datasets/final_pilot_judgments.json --sizes 500 2000 5000 7500 --repeats 15
+docker compose exec backend python experiments/evaluate_active_learning.py --controlled-manifest experiments/datasets/final_corpus.json --budgets 8 16 32 64 96 --seeds 10
+```
+
+For existing data, `docker compose exec backend python scripts/backfill_captioned_figures.py` previews new caption-guided crops and `docker compose exec backend python scripts/repair_transparent_figures.py` previews repairs to transparent uploads. Add `--apply` to save the results. Both operations preserve existing IDs.
+
+The controlled pilot and disclosed `--labels-file` runs are available independently of human Review labels. The [provisional query snapshot](experiments/datasets/final_pilot_judgments.json) references IDs from the measured database. After rebuilding, pool the same prompts to obtain IDs for the new database.
+
 ## Deploy on the web (any Linux VPS)
 
 The production overlay `docker-compose.prod.yml` adds Caddy for automatic HTTPS. Requests go Caddy → nginx (frontend + login) → FastAPI → PostgreSQL. The app has no user accounts, so production **requires** a site-wide login; `/health` stays public for uptime checks.
@@ -167,12 +182,12 @@ docker compose up -d --build
 
 ## Status and remaining research work
 
-All the features in the proposal are implemented and tested: 22 automated tests, including real model inference and real Tesseract OCR. **The research results are not finished yet.** The remaining work is human work:
+The prototype is implemented and tested, including real model inference and Tesseract OCR. The final report includes provisional retrieval metrics, a controlled label-efficiency pilot, and the HNSW benchmark. Remaining research work:
 
 1. **Sources.** Attach or import the original PDFs and record their actual reuse licenses. Check the figure crops, which are found by heuristics, and label broken ones `malformed`.
-2. **Labels.** Label 50–100+ passages in Review, drawn from several independent documents per class. Include controlled duplicate, irrelevant, out-of-domain and corrupted examples.
-3. **Relevance judgments.** Write and verify a fixed set of held-out text and image queries. The three existing text queries are provisional, and there are no image queries yet.
-4. **Experiments and write-up.** Run all three experiments and report what the numbers show. That includes the case where uncertainty sampling does *not* beat random. Also cover the limitations:
+2. **Labels.** Label at least 100 passages in Review, drawn from several independent documents per class. Include controlled duplicate, irrelevant, out-of-domain and corrupted examples.
+3. **Relevance judgments.** Independently verify a fixed set of held-out text and image queries.
+4. **Experiments and write-up.** Rerun retrieval and active learning with the human-verified data and report the results. Include the limitations:
    - retrospective labeling bias;
    - near-duplicates that exact-match grouping misses;
    - recall that only counts the judged pool;

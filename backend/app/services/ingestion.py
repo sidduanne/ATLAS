@@ -7,6 +7,7 @@ import hashlib
 import io
 import logging
 import os
+import re
 import subprocess
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -19,9 +20,11 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from app.core import EMBED_BATCH_SIZE, MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, UserError, data_path
 from app.models import Document, Figure, ImageText, Passage, SourceAsset
 from app.services import encoders
+from app.services.images import figure_preview, on_white
 
 logger = logging.getLogger(__name__)
 SOURCE_SUFFIXES = {"application/pdf": ".pdf", "text/plain": ".txt"}
+FIGURE_CAPTION = re.compile(r"^Fig(?:ure|\.)\s+\d+\s*[.:]", re.IGNORECASE)
 
 
 # --- Files ---------------------------------------------------------------------------------------
@@ -119,26 +122,67 @@ def add_passages(db, document_id, items) -> int:
 
 # --- Figures -----------------------------------------------------------------------------------
 
-def extract_figures(pdf_path):
-    """Return (page, image, nearby text) for embedded raster images and vector drawing clusters."""
+def captioned_rectangles(page, rectangles):
+    """Associate bottom captions with nearby diagram components above them."""
+    blocks = [(pymupdf.Rect(*b[:4]), " ".join(b[4].split())) for b in page.get_text("blocks", sort=True)
+              if b[6] == 0 and b[4].strip()]
+    for index, (caption_box, caption) in enumerate(blocks):
+        if not FIGURE_CAPTION.match(caption):
+            continue
+        band = caption_box + (-24, -230, 24, 0)
+        candidates = [r for r in rectangles if r.y1 <= caption_box.y0 + 3 and
+                      r.y1 >= caption_box.y0 - 85 and (r & band).get_area() >= r.get_area() * 0.6]
+        if not candidates:
+            continue
+        crop = pymupdf.Rect(candidates[0])
+        for component in candidates[1:]:
+            crop |= component
+        # Include detached diagram labels, while excluding body-text blocks and the caption itself.
+        label_band = crop + (-26, -55, 26, 16)
+        for box, _ in blocks:
+            if box.y1 <= caption_box.y0 and box.height < 22 and label_band.contains(box):
+                crop |= box
+        if crop.width < 65 or crop.height < 42:
+            continue
+        end = caption_box.y1
+        for box, continuation in blocks[index + 1:]:
+            if box.y0 > end + 4:
+                break
+            if box.y0 >= end - 1 and abs(box.x0 - caption_box.x0) < 8 and not FIGURE_CAPTION.match(continuation):
+                caption += " " + continuation
+                end = box.y1
+        yield (crop + (-5, -5, 5, 5)) & page.rect, caption[:1000]
+
+
+def extract_figures(pdf_path, *, captioned_only=False):
+    """Extract embedded raster figures plus vector drawing clusters as rendered crops."""
     items = []
     with pymupdf.open(str(pdf_path)) as pdf:
         for page_number, page in enumerate(pdf, 1):
-            rects = []
-            for info in page.get_image_info():
-                rect = pymupdf.Rect(info["bbox"]) & page.rect
-                if rect.width >= 32 and rect.height >= 32 and rect not in rects:
-                    rects.append(rect)
-            # Diagram-heavy scientific PDFs often contain vector drawings rather than images.
-            for rect in page.cluster_drawings() if hasattr(page, "cluster_drawings") else []:
-                rect = rect & page.rect
-                if rect.width >= 60 and rect.height >= 40 and not any(rect.intersects(r) for r in rects):
-                    rects.append(rect)
-            for rect in rects:
-                pixmap = page.get_pixmap(clip=rect, matrix=pymupdf.Matrix(1.5, 1.5), alpha=False)
-                image = Image.open(io.BytesIO(pixmap.tobytes("png"))).convert("RGB")
+            rectangles, components = [], []
+            for image in page.get_image_info():
+                rect = pymupdf.Rect(image["bbox"]) & page.rect
+                if rect.width >= 20 and rect.height >= 18:
+                    components.append(rect)
+                if rect.width >= 32 and rect.height >= 32 and rect not in rectangles:
+                    rectangles.append(rect)
+            # Diagram-heavy scientific PDFs often contain vector drawings, not images.
+            if hasattr(page, "cluster_drawings"):
+                for rect in page.cluster_drawings():
+                    rect = rect & page.rect
+                    if rect.width >= 20 and rect.height >= 18:
+                        components.append(rect)
+                    if rect.width >= 60 and rect.height >= 40 and not any(rect.intersects(r) for r in rectangles):
+                        rectangles.append(rect)
+            crops = list(captioned_rectangles(page, components))
+            if not captioned_only:
+                crops.extend((rect, page.get_text("text", clip=rect + (-10, -10, 10, 60)).strip()[:1000])
+                             for rect in rectangles
+                             if not any((rect & full).get_area() >= rect.get_area() * 0.92 for full, _ in crops))
+            for rect, caption in crops:
+                pix = page.get_pixmap(clip=rect, matrix=pymupdf.Matrix(1.5, 1.5), alpha=False)
+                image = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
                 image.thumbnail((1600, 1600))
-                caption = page.get_text("text", clip=rect + (-10, -10, 10, 60)).strip()[:1000]
                 items.append((page_number, image, caption))
     return items
 
@@ -174,12 +218,8 @@ def extract_image_text(image: Image.Image) -> OCRResult:
     image = ImageOps.exif_transpose(image)
     if image.width * image.height > MAX_IMAGE_PIXELS:
         return OCRResult("", "failed", "OCR supports images up to 20 megapixels")
-    # Transparent screenshots need a white background, not a black alpha discard.
-    rgba = image.convert("RGBA")
-    rgb = Image.new("RGB", rgba.size, "white")
-    rgb.paste(rgba, mask=rgba.getchannel("A"))
     buffer = io.BytesIO()
-    rgb.save(buffer, format="PNG")
+    on_white(image).save(buffer, format="PNG")
     command = [os.getenv("TESSERACT_CMD", "tesseract"), "stdin", "stdout", "-l", os.getenv("OCR_LANGUAGE", "eng"), "--psm", "3"]
     try:
         result = subprocess.run(command, input=buffer.getvalue(), capture_output=True, timeout=60, check=False)
@@ -228,7 +268,7 @@ def _new_document(db, filename, title, status="processing") -> Document:
     return document
 
 
-def ingest_pdf(pdf_path, filename, db) -> dict:
+def ingest_pdf(pdf_path, filename, db, *, title=None, source_url=None, license=None) -> dict:
     pages = extract_pdf_pages(pdf_path)
     figure_items = extract_figures(pdf_path)
     if not pages and not figure_items:
@@ -236,15 +276,16 @@ def ingest_pdf(pdf_path, filename, db) -> dict:
                         "The PDF may be blank, damaged, or contain unreadable scans.")
     passages = [(chunk, page["page_number"]) for page in pages for chunk in split_text(page["text"])]
     with owned_files(db) as created:
-        document = _new_document(db, filename, Path(filename).stem)
-        add_source(db, created, document.id, Path(pdf_path), "application/pdf")
-        figures = store_figures(figure_items, document.id, db, created)
-        add_passages(db, document.id, passages)
+        document = _new_document(db, filename, title or Path(filename).stem)
+        document_id = document.id
+        add_source(db, created, document_id, Path(pdf_path), "application/pdf", source_url, license)
+        figures = store_figures(figure_items, document_id, db, created)
+        add_passages(db, document_id, passages)
         document.status = "processed"
         db.commit()
-    return {"document_id": document.id, "filename": document.filename, "pages_with_text": len(pages),
+    return {"document_id": document_id, "filename": filename, "pages_with_text": len(pages),
             "passages_created": len(passages), "figures_created": len(figures),
-            "embeddings_created": len(passages), "status": document.status}
+            "embeddings_created": len(passages), "status": "processed"}
 
 
 def attach_pdf(path, document: Document, db) -> dict:
@@ -292,8 +333,7 @@ def load_image(data: bytes) -> tuple[Image.Image, bytes]:
 
 def ingest_image(db, filename, image, png: bytes) -> dict:
     """Index an image for CLIP search and OCR its full-resolution original into passages."""
-    preview = image.convert("RGB")
-    preview.thumbnail((1600, 1600))
+    preview = figure_preview(image)
     with owned_files(db) as created:
         document = _new_document(db, filename, Path(filename).stem, status="processed")
         add_source(db, created, document.id, png, "image/png")

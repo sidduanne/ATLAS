@@ -30,7 +30,7 @@ def training_data(db, item_type):
     model = MODELS[item_type]
     return db.execute(select(model, ReviewLabel).join(
         ReviewLabel, (ReviewLabel.item_id == model.id) & (ReviewLabel.item_type == item_type)
-    ).where(model.embedding.is_not(None))).all()
+    ).where(model.embedding.is_not(None)).order_by(model.id)).all()
 
 
 def fit_classifier(rows):

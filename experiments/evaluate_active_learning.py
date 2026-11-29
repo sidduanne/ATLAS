@@ -79,19 +79,32 @@ def main():
     parser.add_argument("--item-type", choices=["passage", "figure"], default="passage")
     parser.add_argument("--budgets", type=int, nargs="+", default=[5, 10, 20, 40])
     parser.add_argument("--seeds", type=int, default=5)
-    parser.add_argument("--labels-file", type=Path,
+    label_input = parser.add_mutually_exclusive_group()
+    label_input.add_argument("--labels-file", type=Path,
                         help="Use a disclosed label file instead of the human Review labels")
-    parser.add_argument("--output", type=Path, default=Path(__file__).parent / "results/active_learning.json")
+    label_input.add_argument("--controlled-manifest", type=Path,
+                             help="Run the controlled passage pilot on the licensed corpus")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.controlled_manifest and args.item_type != "passage":
+        parser.error("Controlled labels currently support passages only")
+    filename = "active_learning_controlled.json" if args.controlled_manifest else "active_learning.json"
+    output = args.output or Path(__file__).parent / "results" / filename
     label_source = "human review labels"
+    provenance = None
     with SessionLocal() as db:
-        rows = None
-        if args.labels_file:
-            try:
+        try:
+            if args.controlled_manifest:
+                from controlled_passages import controlled_passages
+                x, y, ids, groups, provenance = controlled_passages(db, args.controlled_manifest)
+                label_source = "controlled construction"
+            elif args.labels_file:
                 rows, label_source = load_label_file(db, args.labels_file, args.item_type)
-            except (ValueError, KeyError) as exc:
-                parser.error(str(exc))
-        x, y, ids, groups = learning_dataset(db, args.item_type, rows)
+                x, y, ids, groups = learning_dataset(db, args.item_type, rows)
+            else:
+                x, y, ids, groups = learning_dataset(db, args.item_type)
+        except (ValueError, KeyError) as exc:
+            parser.error(str(exc))
         if len(y) < 12 or len(set(y)) < 2:
             parser.error("Review at least 12 items across 2+ classes and multiple source documents first")
     try:
@@ -113,9 +126,13 @@ def main():
               "caveat": ("Retrospective replay on manually labeled items; online acquisition may bias this pool. No benefit is assumed."
                          if args.labels_file is None else
                          f"Retrospective replay on labels from: {label_source}. These are not human Review labels. No benefit is assumed.")}
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2))
-    print(json.dumps({"output": str(args.output), "heldout": len(test), "curves": curves}, indent=2))
+    if provenance is not None:
+        report["items"] = provenance
+        report["caveat"] = ("Controlled pilot with exact copies, word deletion, and reference passages. "
+                            "Labels come from construction rules. F1 does not estimate performance on human-labeled anomalies.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2))
+    print(json.dumps({"output": str(output), "heldout": len(test), "curves": curves}, indent=2))
 
 
 if __name__ == "__main__":
